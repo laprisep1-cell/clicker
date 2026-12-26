@@ -305,6 +305,218 @@ def tree(c,x,y,rot=True):
   for dx,dy,r in((-130,-400,122),(120,-410,127),(0,-510,142),(0,-370,122)):ell(c,x+dx,y+dy,r,r*.85,GR,None)
   for i,(dx,dy) in enumerate(((-170,-400),(-60,-480),(70,-540),(160,-420),(20,-370),(-90,-340))):apple(c,x+dx,y+dy,30,rot)
 
+# ---- detail layer: richer characters, props and textures ----
+dk=lambda col,k=.8:tuple(v*k for v in col)
+def line(c,p,col=INK,w=4,a=1):
+  c.new_path();[c.line_to(*q) for q in p];c.set_source_rgba(*col,a);c.set_line_width(w);c.set_line_cap(1);c.stroke()
+def bez(c,p,col=INK,w=4,a=1):
+  c.new_path();c.move_to(*p[0])
+  for i in range(1,len(p),3):c.curve_to(*p[i],*p[i+1],*p[i+2])
+  c.set_source_rgba(*col,a);c.set_line_width(w);c.set_line_cap(1);c.stroke()
+def wood(c,x,y,w,h,col=(.62,.42,.24),n=4,seed=1,vert=False):
+  "planks with grain, knots and nails"
+  R=random.Random(seed);rect(c,x,y,w,h,col);c.save();c.rectangle(x,y,w,h);c.clip()
+  for i in range(n):
+    if vert:a=x+w*i/n;line(c,[(a,y),(a,y+h)],INK,5)
+    else:a=y+h*i/n;line(c,[(x,a),(x+w,a)],INK,5)
+    b=(w if vert else h)/n
+    for j in range(4):
+      o=a+b*(.2+.2*j)+R.uniform(-3,3);k=R.uniform(-7,7)
+      if vert:bez(c,[(o,y),(o+k,y+h*.3),(o-k,y+h*.7),(o,y+h)],dk(col,.6),3,.6)
+      else:bez(c,[(x,o),(x+w*.3,o+k),(x+w*.7,o-k),(x+w,o)],dk(col,.6),3,.6)
+    p=(a+b/2,y+h*R.uniform(.2,.8)) if vert else (x+w*R.uniform(.2,.8),a+b/2);ell(c,*p,9,6,dk(col,.55),None);ell(c,*p,4,3,dk(col,.35),None)
+    for e in(.03,.97):q=(a+b/2,y+h*e) if vert else (x+w*e,a+b/2);ell(c,*q,5,5,(.3,.3,.34),None)
+  c.restore();rect(c,x,y,w,h,None)
+def bricks(c,x,y,w,h,col=(.72,.33,.26),bw=74,bh=34,seed=1):
+  R=random.Random(seed);rect(c,x,y,w,h,dk(col,.62));c.save();c.rectangle(x,y,w,h);c.clip()
+  for r in range(int(h/bh)+1):
+    for i in range(-1,int(w/bw)+2):
+      k=R.uniform(.86,1.12);bx=x+i*bw+(r%2)*bw/2;c.rectangle(bx+3,y+r*bh+3,bw-6,bh-6);c.set_source_rgb(*[min(1,v*k) for v in col]);c.fill();line(c,[(bx+6,y+r*bh+6),(bx+bw-8,y+r*bh+6)],(1,1,1),3,.18)
+  c.restore();rect(c,x,y,w,h,None)
+def grass(c,x0,x1,y,t=0,n=40,h=34,col=GR2,seed=1):
+  R=random.Random(seed)
+  for i in range(n):
+    x=R.uniform(x0,x1);k=h*R.uniform(.6,1.3);sw=5*math.sin(t*2+x*.02)
+    for q in(-9,0,9):bez(c,[(x,y),(x+q*.3,y-k*.5),(x+q+sw*.5,y-k*.8),(x+q+sw,y-k)],col,6)
+    if i%6==0:ell(c,x+sw,y-k-4,8,8,(YEL,PINK,WH)[i//6%3],INK,3);ell(c,x+sw,y-k-4,3,3,INK,None)
+def cobbles(c,y0,y1,t=0,v=0,col=(.62,.60,.62),seed=3):
+  R=random.Random(seed);rect(c,-20,y0,1120,y1-y0,dk(col,.55));y=y0+8;r=0
+  while y<y1:
+    h=26+(y-y0)*.07;w=h*2.3;o=(t*v*(1+(y-y0)/500))%w
+    for i in range(-1,int(1120/w)+3):k=.86+.26*((i*7+r*13)%5)/5;ell(c,i*w-o+(r%2)*w/2,y+h/2,w*.45,h*.42,tuple(min(1,q*k) for q in col),INK,4)
+    y+=h;r+=1
+def window(c,x,y,w,h,lit=True):
+  rect(c,x-9,y-9,w+18,h+18,WH);rect(c,x,y,w,h,(1,.86,.45) if lit else (.35,.5,.68),INK,6);line(c,[(x+w/2,y),(x+w/2,y+h)],INK,6);line(c,[(x,y+h/2),(x+w,y+h/2)],INK,6);line(c,[(x+w*.1,y+h*.35),(x+w*.35,y+h*.08)],(1,1,1),7,.55);rect(c,x-16,y+h+8,w+32,14,WH,INK,5)
+def birds(c,t,y=420,n=5):
+  for i in range(n):
+    x=(i*83+t*70)%1300-120;b=y+(i%3)*34+8*math.sin(t*2+i);f=13*math.sin(t*9+i);bez(c,[(x-24,b-f),(x-14,b-12-f*.4),(x-6,b-4),(x,b),(x+6,b-4),(x+14,b-12-f*.4),(x+24,b-f)],INK,6)
+def pole(c,x,y,h):
+  rect(c,x-8,y-h,16,h,(.45,.30,.20),INK,5);line(c,[(x-3,y-h+20),(x-3,y-12)],(1,.9,.7),3,.35)
+  for k in(0,34):
+    rect(c,x-52,y-h+22+k,104,11,(.45,.30,.20),INK,4)
+    for q in(-44,-22,22,44):ell(c,x+q,y-h+16+k,6,8,(.75,.92,.95),INK,3)
+_road=road
+def road(c,t,v=260,sky=(SKY,SKY2),air=True,poles=True):
+  _road(c,t,v,sky,air)
+  if air:birds(c,t)
+  if poles:
+    w=620;o=(t*v*.75)%w
+    for k in(0,34):
+      for q in(-44,22):
+        for i in range(-1,3):x=i*w-o+300;bez(c,[(x+q,800+k),(x+q+w*.3,862+k),(x+q+w*.7,862+k),(x+q+w,800+k)],INK,3,.75)
+    for i in range(-1,3):pole(c,i*w-o+300,1192,410)
+  o=t*v*1.3;grass(c,-(o%1200),1200-(o%1200),1200,t,34,30);grass(c,1200-(o%1200),2400-(o%1200),1200,t,34,30)
+  for y,a in((1268,.5),(1300,.35),(1520,.4),(1575,.28)):
+    bez(c,[(-20,y),(300,y-8),(700,y+10),(1100,y)],dk(TAN2,.85),12,a);bez(c,[(-20,y+9),(300,y+1),(700,y+19),(1100,y+9)],(1,.92,.74),4,a)
+def fist(c,x,y,a=0,s=1,col=SK):
+  c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);ell(c,0,0,20,18,col,INK,6)
+  for q in(-7,0,7):line(c,[(8,q),(17,q)],INK,3)
+  ell(c,-2,-13,10,6,col,INK,4);c.restore()
+def shoe(c,x,y,a=0,s=1,col=BR):
+  c.save();c.translate(x,y);c.rotate(a);c.scale(s,s)
+  curve(c,[(-20,-20),(-24,0),(-24,10),(-20,16),(0,18),(30,18),(50,16),(52,2),(36,-6),(20,-8),(12,-12),(10,-18),(8,-22),(0,-24),(-12,-24),(-20,-20)],col,INK,6);rect(c,-24,13,78,9,(.92,.88,.80),INK,4)
+  for i in range(3):line(c,[(8+i*8,-12+i*4),(16+i*8,-4+i*3)],WH,4)
+  c.restore()
+def runner(c,x,y,s,t,shirt=PINK,hat=None,num=None,sp=11,mood=0,must=False,wob=0,pants=WH,hair=BR,skin=SK):
+  if s>.6 and mood!=3:shadow(c,x+10*s,y+352*s,150*s,26*s)
+  c.save();c.translate(x,y-abs(math.sin(t*sp))*14*s);c.scale(s,s);c.rotate(.1+wob*math.sin(t*3)*.22);ph=t*sp;fl=math.sin(t*sp)
+  def leg(p,far):
+    a=.85*math.sin(p);k=(0,170);kn=(math.sin(a)*85,170+math.cos(a)*85);b=a-(.25+1.15*max(0,math.cos(p)));ft=(kn[0]+math.sin(b)*90,kn[1]+math.cos(b)*90);sk=dk(skin,.84) if far else skin;pt=dk(pants,.84) if far else pants
+    limb(c,[k,kn,ft],sk,31);bez(c,[(kn[0]-9,kn[1]-2),(kn[0]-3,kn[1]+8),(kn[0]+5,kn[1]+8),(kn[0]+10,kn[1]-1)],INK,4,.7)
+    m=(kn[0]+(ft[0]-kn[0])*.62,kn[1]+(ft[1]-kn[1])*.62);limb(c,[m,(ft[0]-math.sin(b)*8,ft[1]-math.cos(b)*8)],WH,30);nx,ny=math.cos(b)*14,-math.sin(b)*14
+    for q in(.70,.78):z=(kn[0]+(ft[0]-kn[0])*q,kn[1]+(ft[1]-kn[1])*q);line(c,[(z[0]-nx,z[1]-ny),(z[0]+nx,z[1]+ny)],shirt,5)
+    h=((k[0]+kn[0])/2,(k[1]+kn[1])/2);limb(c,[k,h],pt,48);nx,ny=math.cos(a)*22,-math.sin(a)*22;line(c,[(h[0]-nx+math.sin(a)*12,h[1]-ny+math.cos(a)*12),(h[0]+nx+math.sin(a)*12,h[1]+ny+math.cos(a)*12)],shirt,6)
+    shoe(c,ft[0]+4,ft[1]-2,-b*.75,.86,dk(BR,.8) if far else BR)
+  def arm(p,far):
+    a=.9*math.sin(p);el=(math.sin(a)*62,40+math.cos(a)*62);h=(el[0]+math.cos(a-.3)*58,el[1]-math.sin(a+.5)*50);sk=dk(skin,.84) if far else skin;limb(c,[(0,40),el,h],sk,25);limb(c,[(0,38),(math.sin(a)*24,38+math.cos(a)*24)],dk(shirt,.84) if far else shirt,42);fist(c,h[0]+4,h[1]-2,-a*.4,.95,sk)
+  leg(ph+math.pi,1);arm(ph,1);limb(c,[(0,45),(0,160)],shirt,86)
+  c.save();c.new_path();c.set_line_width(86);c.rectangle(-42,0,84,205);c.clip()
+  line(c,[(-31,20),(-31,196)],WH,7,.9);bez(c,[(-24,150),(-8,160),(10,158),(30,146)],INK,4,.35);bez(c,[(-20,172),(0,182),(16,180),(36,168)],INK,4,.35);bez(c,[(4,30),(14,44),(26,42),(34,28)],INK,5,.8);c.restore()
+  leg(ph,0)
+  if num:
+    c.save();c.translate(6,103);c.rotate(.04*fl);rect(c,-33,-25,66,50,(1,1,.97),INK,5);text(c,num,0,0,36,INK,font="Archivo Black",maxw=54)
+    for q in(-27,27):
+      for r in(-19,19):ell(c,q,r,3.4,3.4,(.55,.58,.65),INK,1.5)
+    c.restore()
+  arm(ph+math.pi,0)
+  limb(c,[(4,-10),(4,5)],skin,34)
+  if hat is None:curve(c,[(-46,-70),(-72,-50+6*fl),(-66,-24+8*fl),(-44,-22),(-30,-30),(-34,-60),(-46,-70)],hair,INK,6)
+  ell(c,10,-62,58,64,skin,INK,7);c.new_path();c.arc(6,-72,62,math.pi*.98,6.1);c.close_path();P(c,hair,INK,7)
+  for i in range(5):bez(c,[(-46+i*22,-84),(-40+i*20,-108+i*2),(-24+i*17,-122+abs(i-2)*5),(-10+i*13,-126+abs(i-2)*7)],dk(hair,.55),4,.8)
+  bez(c,[(-38,-96),(-24,-118),(-6,-124),(12,-124)],(1,.9,.75),5,.4)
+  if hat:
+    c.new_path();c.arc(6,-84,62,math.pi,6.283);c.close_path();P(c,hat,INK,7);rect(c,10,-96,92,16,hat,INK,7)
+    for q in(-24,6,34):bez(c,[(6,-144),(6+q*.7,-134),(6+q,-116),(6+q*1.15,-90)],dk(hat,.5),4,.8)
+    ell(c,6,-146,8,6,hat,INK,4);line(c,[(-50,-92),(58,-92)],WH,6,.9)
+  ell(c,-16,-54,13,17,skin,INK,6);bez(c,[(-20,-60),(-12,-64),(-8,-54),(-16,-48)],INK,4,.7);rect(c,-14,-78,9,20,hair,None)
+  if mood==2:
+    for q in(20,52):
+      ell(c,q,-58,17,18,WH,INK,4);c.new_path()
+      for i in range(26):r=1+i*.55;c.line_to(q+r*math.cos(i*.7+t*6),-58+r*math.sin(i*.7+t*6))
+      c.set_source_rgb(*INK);c.set_line_width(4);c.stroke()
+  elif mood==3:
+    for q in(24,52):curve(c,[(q-9,-60),(q-4,-52),(q+4,-52),(q+9,-60)],None,INK,5)
+  else:
+    b=.12 if (t+x*.01)%2.3<.1 else 1
+    for q in(24,52):
+      ell(c,q,-60,13,15*b,WH,INK,4)
+      if b==1:r=6 if mood==0 else 4;ell(c,q+4,-59,r,r+1,INK,None);ell(c,q+6,-62,2.2,2.2,WH,None)
+  for q,k in((14,-1),(44,1)):bez(c,[(q,-84-(8 if mood==1 else 0)-3*k*(mood!=1)),(q+6,-91-(10 if mood==1 else 0)),(q+14,-91-(10 if mood==1 else 0)),(q+20,-84-(8 if mood==1 else 0)+3*k*(mood!=1))],hair,8)
+  c.save();c.translate(20,-34);c.scale(13,8);c.arc(0,0,1,0,7);c.restore();c.set_source_rgba(.95,.3,.35,.38);c.fill()
+  ell(c,72,-46,15,11,skin,INK,5);ell(c,74,-50,5,3,WH,None);line(c,[(70,-38),(74,-37)],INK,3)
+  if must:
+    curve(c,[(34,-28),(42,-42),(60,-40),(66,-33),(72,-40),(84,-38),(88,-24),(78,-28),(70,-26),(64,-24),(54,-22),(42,-20),(34,-28)],hair,INK,4)
+    for q in(44,54,76):line(c,[(q,-35),(q-3,-27)],dk(hair,.55),2.5)
+  elif mood==0:curve(c,[(34,-24),(42,-8),(56,-6),(64,-22),(54,-20),(44,-20),(34,-24)],(.55,.10,.16),INK,4);line(c,[(40,-20),(58,-19)],WH,4)
+  else:bez(c,[(28,-17),(33,-26),(43,-26),(49,-18)],INK,6)
+  if sp>5 and s>.6:
+    for i in range(4):
+      p=(t*1.7+i/4)%1;c.save();c.translate(-50-90*p,-90-(20+14*i)*p+90*p*p);c.scale(1,1.5);c.arc(0,0,8*(1-p)+2,0,7);c.restore();c.set_source_rgba(.75,.93,1,.95*(1-p));c.fill()
+  c.restore()
+_bust=bust
+def bust(c,x,y,s,shirt,num,wave=None,hat=None):
+  _bust(c,x,y,s,shirt,None,wave,hat);c.save();c.translate(x,y);c.scale(s,s)
+  if num:rect(c,-36,92,72,54,(1,1,.97),INK,5);text(c,num,0,119,42,INK,font="Archivo Black",maxw=60)
+  if wave is not None:
+    hx=118+26*math.sin(wave*9)
+    for i in range(4):a=-2.1+i*.36;line(c,[(hx,-86),(hx+math.cos(a)*34,-86+math.sin(a)*34)],INK,19);line(c,[(hx,-86),(hx+math.cos(a)*34,-86+math.sin(a)*34)],SK,10)
+    ell(c,hx,-84,19,18,SK,INK,6);ell(c,hx,-84,14,13,SK,None)
+  for q in(-1,1):ell(c,q*63,-36,11,16,SK,INK,6)
+  for q in(-22,24):bez(c,[(q-12,-54),(q-5,-61),(q+5,-61),(q+12,-54)],BR,7);ell(c,q+2,-37,2.6,3,WH,None)
+  for i in range(5):bez(c,[(-50+i*24,-60),(-44+i*21,-88),(-26+i*13,-104),(-8+i*4,-112)],dk(BR,.55),4,.8)
+  ell(c,2,-16,9,8,SK,INK,4);line(c,[(-22,4),(26,4)],INK,3);c.restore()
+def car(c,x,y,s,t):
+  c.save();c.translate(x,y);c.scale(s,s);shadow(c,0,122,380,34,.34);c.restore()
+  c.save();c.translate(x,y+math.sin(t*22)*4);c.scale(s,s)
+  for i in range(4):p=(t*2.2+i/4)%1;c.new_path();c.arc(-350-150*p,14-60*p,12+34*p,0,7);c.set_source_rgba(.85,.85,.88,.7*(1-p));c.fill()
+  rect(c,-352,4,70,14,(.55,.57,.62),INK,6)
+  curve(c,[(-178,-60),(-190,-150),(-168,-196),(-140,-196),(-116,-190),(-112,-120),(-108,-50)],(.42,.24,.16),INK,8)
+  for r in range(3):
+    for q in range(2):ell(c,-158+q*24,-170+r*34,4,4,INK,None)
+  curve(c,[(-300,0),(-320,-110),(-280,-130),(-190,-130),(-150,-130),(-150,-60),(-110,-60),(20,-60),(60,-130),(90,-130),(150,-130),(250,-110),(310,-90),(320,0),(320,0),(100,0),(-100,0),(-300,0),(-300,0)],RED,INK,11)
+  bez(c,[(-280,-108),(-240,-120),(-200,-118),(-172,-112)],WH,9,.6);bez(c,[(90,-114),(150,-114),(230,-98),(288,-80)],WH,8,.55);bez(c,[(-292,-30),(-100,-22),(120,-22),(304,-34)],YEL,8);bez(c,[(-292,-20),(-100,-12),(120,-12),(304,-24)],INK,3)
+  bez(c,[(-96,-52),(-92,-20),(-92,-10),(-90,-6)],INK,5);bez(c,[(26,-52),(30,-20),(30,-10),(30,-6)],INK,5);rect(c,-4,-44,24,8,(.8,.82,.86),INK,4)
+  for i in range(5):bez(c,[(150+i*22,-112+i*5),(146+i*22,-90),(146+i*22,-66),(150+i*22,-46)],INK,5,.85)
+  for q in range(9):ell(c,-280+q*70,-4,4,4,(.95,.85,.5),None)
+  rect(c,-300,-10,620,34,INK,INK,6);line(c,[(-290,2),(310,2)],(.6,.6,.7),4,.5)
+  rect(c,286,-70,20,62,(.8,.82,.86),INK,5)
+  for q in range(4):line(c,[(288,-60+q*14),(304,-60+q*14)],INK,3)
+  ell(c,324,-74,28,32,(.8,.82,.86),INK,8);ell(c,332,-74,16,24,(1,.95,.6),INK,4);ell(c,328,-84,5,7,WH,None);g=C.LinearGradient(340,0,560,0);g.add_color_stop_rgba(0,1,.95,.6,.5);g.add_color_stop_rgba(1,1,.95,.6,0);c.new_path();c.move_to(338,-90);c.line_to(580,-150);c.line_to(580,20);c.line_to(338,-58);c.close_path();c.set_source(g);c.fill()
+  limb(c,[(50,-120),(20,-200)],(.75,.77,.8),8);c.save();c.translate(14,-206);c.rotate(-.25);ell(c,0,0,42,13,None,INK,12);line(c,[(-36,0),(36,0)],(.75,.77,.8),6);c.restore()
+  curve(c,[(-300,-6),(-300,-86),(-250,-104),(-200,-104),(-140,-104),(-106,-70),(-104,-2)],None,INK,20);curve(c,[(-300,-6),(-300,-86),(-250,-104),(-200,-104),(-140,-104),(-106,-70),(-104,-2)],None,dk(RED,.72),10)
+  curve(c,[(116,-2),(118,-80),(160,-104),(215,-104),(270,-104),(306,-70),(308,-2)],None,INK,20);curve(c,[(116,-2),(118,-80),(160,-104),(215,-104),(270,-104),(306,-70),(308,-2)],None,dk(RED,.72),10)
+  c.restore()
+  for q in(-200,215):
+    c.save();c.translate(x+q*s,y+36*s);c.scale(s,s);ell(c,0,0,84,84,(.16,.16,.2));c.save();c.rotate(t*9)
+    for i in range(20):c.rotate(math.pi/10);line(c,[(74,0),(82,0)],(.45,.45,.5),5)
+    ell(c,0,0,62,62,TAN,INK,6)
+    for i in range(6):c.rotate(math.pi/6);line(c,[(-58,0),(58,0)],INK,10);line(c,[(-56,0),(56,0)],(.62,.42,.24),5)
+    c.restore();ell(c,0,0,18,18,YEL,INK,6);ell(c,-4,-5,5,4,WH,None);bez(c,[(-58,-40),(-44,-62),(-20,-72),(0,-73)],WH,5,.35);c.restore()
+def bottle(c,x,y,s,col,lab=None,rot=0):
+  c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s)
+  B=[(-28,-190),(-28,-110),(-90,-110),(-90,-40),(-90,40),(-90,120),(-90,170),(-30,170),(30,170),(90,170),(90,170),(90,120),(90,-40),(90,-110),(28,-110),(28,-190)]
+  curve(c,B,tuple(min(1,v*1.25+.08) for v in col),INK,9);c.save();c.new_path();c.move_to(*B[0])
+  for i in range(1,16,3):c.curve_to(*B[i],*B[i+1],*B[i+2])
+  c.close_path();c.clip();c.new_path();c.move_to(-100,-78);c.curve_to(-40,-92,40,-64,100,-78);c.line_to(100,180);c.line_to(-100,180);c.close_path();c.set_source_rgb(*col);c.fill();bez(c,[(-100,-78),(-40,-92),(40,-64),(100,-78)],WH,6,.7)
+  for i,(q,r) in enumerate(((-60,-50),(-20,-46),(48,-52),(66,130),(-50,140),(10,150),(30,-44))):c.new_path();c.arc(q,r,5+i%3*2,0,7);c.set_source_rgba(1,1,1,.5);c.set_line_width(3);c.stroke()
+  g=C.LinearGradient(-90,0,90,0);g.add_color_stop_rgba(0,1,1,1,.35);g.add_color_stop_rgba(.3,1,1,1,0);g.add_color_stop_rgba(.75,0,0,.1,0);g.add_color_stop_rgba(1,0,0,.1,.38);c.set_source(g);c.paint();c.restore()
+  rect(c,-34,-150,68,14,dk(col,.7),INK,6);rect(c,-32,-228,64,50,(.76,.55,.36),INK,8)
+  for q,r in((-16,-212),(6,-200),(18,-216),(-6,-190)):ell(c,q,r,4,3,(.45,.28,.16),None)
+  rect(c,-91,-34,182,140,(.97,.92,.80),INK,7);rect(c,-80,-24,160,120,None,dk((.97,.92,.80),.6),4)
+  for q,r in((-1,-1),(1,-1),(-1,1),(1,1)):ell(c,q*70,36+r*50,5,5,PINK,None)
+  if lab:
+    text(c,lab,0,28,50,INK,maxw=130)
+    for q in(-1,1):poly(c,[(q*58+8*math.cos(a*1.2566-1.57)*(1 if 0 else 1)*(1.4 if 1 else 1),74+11*math.sin(a*1.2566-1.57)) for a in(0,2,4,1,3)],PINK,None)
+    line(c,[(-40,66),(40,66)],INK,4);line(c,[(-28,80),(28,80)],INK,4)
+  else:skull(c,0,18,.78);text(c,"DANGER",0,80,24,PINK,maxw=120)
+  bez(c,[(-68,-70),(-73,-56),(-73,-48),(-71,-40)],WH,9,.85);line(c,[(-72,116),(-72,146)],WH,8,.7);c.restore()
+def person(c,x,y,s,i,up=0,happy=True):
+  "one spectator with a face, hat and clothes; up=0..1 raises the arms"
+  R=random.Random(i*7+3);sh=(PINK,YEL,LB,WH,GR,(.55,.35,.65))[R.randrange(6)];sk=(SK,(.80,.58,.42),(.55,.37,.26),(1,.84,.72))[R.randrange(4)];ha=(BR,INK,(.85,.62,.25),(.55,.2,.12),(.75,.75,.78))[R.randrange(5)];k=R.randrange(5)
+  c.save();c.translate(x,y);c.scale(s,s)
+  for q in(-1,1):
+    if up>.05:limb(c,[(q*30,30),(q*48,-4*up),(q*42,-52*up)],sk,13)
+  ell(c,0,52,42,46,sh,INK,5);line(c,[(0,14),(0,90)],INK,3,.5);poly(c,[(-12,12),(0,30),(12,12)],WH,INK,3);ell(c,0,30,4,4,PINK if k%2 else NAVY,None)
+  ell(c,0,-14,27,30,sk,INK,5)
+  if k<2:rect(c,-20,-66,40,34,(INK,NAVY)[k],INK,4);rect(c,-20,-42,40,7,PINK,None);rect(c,-34,-36,68,8,(INK,NAVY)[k],INK,4)
+  elif k==2:c.new_path();c.arc(0,-24,27,math.pi,6.283);c.close_path();P(c,(.93,.82,.55),INK,4);rect(c,-38,-28,76,8,(.93,.82,.55),INK,4)
+  else:c.new_path();c.arc(0,-18,28,math.pi,6.283);c.close_path();P(c,ha,INK,4)
+  if k==4:ell(c,-26,-4,9,18,ha,INK,4);ell(c,26,-4,9,18,ha,INK,4)
+  for q in(-9,9):ell(c,q,-14,3,4,INK,None)
+  if up>.3:ell(c,0,1,7,8,(.55,.10,.16),INK,3)
+  elif happy:bez(c,[(-8,-1),(-4,6),(4,6),(8,-1)],INK,3)
+  else:bez(c,[(-7,3),(-3,-1),(3,-1),(7,3)],INK,3)
+  if k==1:bez(c,[(-9,-4),(-3,-8),(3,-8),(9,-4)],ha,5)
+  c.restore()
+def crowd(c,t,y,rows=4,up=1,gap=95):
+  for r in range(rows):
+    for i in range(13):
+      b=abs(math.sin(t*8+i*1.7+r));person(c,-20+i*gap+(r%2)*gap/2,y+r*gap-b*24*up,.92,r*31+i,b*up if (i+r)%2 else 0,up>0)
+def flags(c,t,y,n=9,sag=50):
+  P0=[(i*1120/n-20,y+sag*math.sin(math.pi*i/n)) for i in range(n+1)];line(c,P0,INK,5)
+  for i in range(n):
+    x=(P0[i][0]+P0[i+1][0])/2;z=(P0[i][1]+P0[i+1][1])/2;k=8*math.sin(t*5+i);poly(c,[(x-34,z),(x+34,z),(x+k,z+70)],(PINK,YEL,LB,WH,GR)[i%5],INK,5)
+
 # ---- camera, transitions, light and film texture: applied to every scene automatically ----
 import cv2
 cv2.setNumThreads(1)

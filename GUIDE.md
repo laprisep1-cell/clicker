@@ -16,7 +16,7 @@ One true, strange history story per vertical video: 1080x1920, 60 fps, 20 to 32 
 - `sfx.py`: sound helpers. `sound.py`: the cues for this episode, ending in `mix()`.
 
 ## Drawing helpers in kit.py
-`rect ell poly curve limb text tag rays shadow hit cloudless clouds cloud pine road dust runner bust car dog tree apple bottle skull farm crouch kettle meat vulture face` and the easings `eo back cl`. `curve` needs 1 + 3n points. Most coordinates assume a 1080x1920 canvas.
+`rect ell poly curve limb text tag rays shadow hit cloudless clouds cloud pine road dust runner bust car dog tree apple bottle skull farm crouch kettle meat vulture face` and the easings `eo back cl`. Detail helpers: `wood bricks cobbles grass window birds pole flags crowd person fist shoe line bez dk`. `runner` takes `shirt hat num mood must pants hair skin`; mood 0 happy, 1 worried, 2 dizzy, 3 asleep. `crowd(c,t,y,rows,up)` has up=1 cheering, 0 disappointed. `curve` needs 1 + 3n points. Most coordinates assume a 1080x1920 canvas.
 
 ## Quality bar: every scene needs all of these
 1. Foreground, middle ground and background. Never one object on a plain colour, unless it is a deliberate title or reveal, and then use `rays` with motion.
@@ -24,8 +24,10 @@ One true, strange history story per vertical video: 1080x1920, 60 fps, 20 to 32 
 3. Outlined shapes, so shading applies. `shadow` under anything that stands on ground.
 4. Motion in everything: idle movement, parallax, particles (dust, sparks, steam, confetti, rain).
 5. Reveals that pop with `back(...)`, and `hit(t,t0)` with a `thud` sound on the biggest moment or two. Not on every cut.
-6. A visual joke or detail that rewards a second look.
-7. A sound effect on every reveal, timed to the word.
+6. FINE DETAIL on everything the viewer looks at. Build each prop in layers: base shape, inner shapes, panel lines or seams, a texture, a highlight, a small imperfection. Aim for 15 or more separate drawn parts on a hero prop (see `car` and `bottle`). People have fingers, ears, hair strands, eyebrows, clothing folds, buttons and shoes that fit the period. Surfaces have grain, bricks, cobbles, grass or stitching. No large blank areas: fill them with things that belong to the time and place, such as signs, birds, lamps, tools or bystanders.
+7. Period accuracy: clothes, buildings, vehicles and objects match the year and country.
+8. A visual joke or detail that rewards a second look.
+9. A sound effect on every reveal, timed to the word.
 
 ## Steps
 1. `bash setup.sh`, then edit the script and run `python3 voice.py`.
