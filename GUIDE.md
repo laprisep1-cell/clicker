@@ -1,6 +1,6 @@
 # Strange history videos: production guide
 
-One true, strange history story per vertical video: 1080x1920, 60 fps, 20 to 32 seconds. The files here are a finished example (the 1904 Olympic marathon). Replace its content, keep its quality.
+One true, strange history story per vertical video: 1080x1920, 60 fps, 33 to 42 seconds, 8 to 10 scenes. (The example here is shorter, at 23 seconds. Match its pace, not its length.) The files here are a finished example (the 1904 Olympic marathon). Replace its content, keep its quality.
 
 ## Rules
 - The narrator is ALWAYS a man: Kokoro voice `am_michael`, speed 1.28. Never a female voice.
