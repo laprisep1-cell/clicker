@@ -12,17 +12,19 @@ def shade(c,k=1):
   c.save();c.clip_preserve();g=C.LinearGradient(x0,y0,x0+(x1-x0)*.4,y1)
   g.add_color_stop_rgba(0,1,1,1,.30*k);g.add_color_stop_rgba(.42,1,1,1,0);g.add_color_stop_rgba(.6,.05,.03,.2,0);g.add_color_stop_rgba(1,.05,.03,.2,.30*k)
   c.set_source(g);c.paint();c.restore()
+_bg=[0]
 def P(c,f,s=INK,w=8,k=1):
   if f:
     c.set_source_rgb(*f);c.fill_preserve()
-    if s:shade(c,k)
+    if s:shade(c,k*(.4 if _bg[0] else 1))
+  if s and _bg[0]:s=tuple(v*.74 for v in f) if f else (.45,.48,.58);w*=.55
   if s:c.set_source_rgb(*s);c.set_line_width(w);c.stroke()
   else:c.new_path()
 def shadow(c,x,y,rx,ry=None,a=.28):
   "soft contact shadow on the ground: draw it before the object"
   ry=ry or rx*.2;c.save();c.translate(x,y);c.scale(rx,ry);g=C.RadialGradient(0,0,0,0,0,1);g.add_color_stop_rgba(0,.05,.03,.15,a*1.6);g.add_color_stop_rgba(.55,.05,.03,.15,a);g.add_color_stop_rgba(1,.05,.03,.15,0);c.set_source(g);c.arc(0,0,1,0,7);c.fill();c.restore()
 _kick=[0,0]
-def hit(t,t0,amp=26,flash=.5):
+def hit(t,t0,amp=11,flash=.12):
   "call in a scene: camera shake and a flash of light when something lands at time t0"
   u=t-t0
   if 0<=u<.45:_kick[0]=max(_kick[0],amp*math.exp(-u*9));_kick[1]=max(_kick[1],flash*max(0,1-u/.13))
@@ -32,6 +34,7 @@ def ell(c,x,y,rx,ry,f,s=INK,lw=8):
 def poly(c,p,f,s=INK,lw=8):
   c.new_path();[c.line_to(*q) for q in p];c.close_path();P(c,f,s,lw)
 def curve(c,p,f=None,s=INK,lw=8):
+  p=list(p);p+=[p[-1]]*(-(len(p)-1)%3)
   c.new_path();c.move_to(*p[0])
   for i in range(1,len(p),3):c.curve_to(*p[i],*p[i+1],*p[i+2])
   P(c,f,s,lw)
@@ -40,7 +43,7 @@ def text(c,s,x,y,z,col=WH,font="Anton",st=0,sc=1,rot=0,maxw=None,stc=INK,deep=No
   c.save();c.translate(x,y);c.rotate(rot);c.scale(sc,sc);c.select_font_face(font);c.set_font_size(z);c.set_line_join(1)
   e=c.text_extents(s)
   if maxw and e[2]>maxw:z=z*maxw/e[2];c.set_font_size(z);e=c.text_extents(s)
-  ox,oy=-e[2]/2-e[0],-e[3]/2-e[1];deep=(z*.075 if st else 0) if deep is None else deep
+  ox,oy=-e[2]/2-e[0],-e[3]/2-e[1];deep=(z*.04 if st else 0) if deep is None else deep
   def path(d=0):c.new_path();c.move_to(ox,oy+d);c.text_path(s)
   if st:
     if deep>3:
@@ -172,7 +175,10 @@ def bigv(c,x,y,t):
   b=1 if (t%2.2)>.12 else .1
   for q in(-1,1):ell(c,q*72,-35,42,42*b,WH);ell(c,q*72+8*math.sin(t*3),-32,15,15*b,INK,None);curve(c,[(q*25,-70),(q*50,-95),(q*90,-105),(q*125,-90)],None,INK,14)
   curve(c,[(-50,20),(-40,-20),(40,-20),(50,20),(55,90),(30,150),(0,185),(-18,130),(-55,90),(-50,20)],YEL);c.restore()
-def cap(c,words,t):
+def cap(c,words,t,after=0):
+  if t<after or t<words[0][1]-.05:return
+  j=max([k for k,w in enumerate(words) if w[1]<=t+.05],default=0)
+  if t>words[j][2]+.16 and (j+1<len(words)):return
   i=max([k for k,w in enumerate(words) if w[1]<=t],default=0);g=[];cur=[]
   for k,w in enumerate(words):
     cur.append(k)
@@ -187,14 +193,15 @@ def cap(c,words,t):
     x=X
     for k,w,d in zip(G,ws,wd):
       if (k==i)==bool(on):
-        u=max(0,t-words[k][1]);q=1+(.14*math.exp(-u*8)*math.cos(u*20) if on else 0);c.save();c.translate(x+d/2,1392);c.scale(q,q);c.translate(-x-d/2,-1392)
+        u=max(0,t-words[k][1]);q=1+(.07*min(1,6/len(w))*math.exp(-u*9)*math.cos(u*16) if on else 0);c.save();c.translate(x+d/2,1392);c.scale(q,q);c.translate(-x-d/2,-1392)
         c.new_path();c.move_to(x,1430);c.text_path(w);c.set_source_rgba(.05,.03,.15,.45);c.set_line_width(26);c.stroke_preserve();c.fill()
         c.new_path();c.move_to(x,1420);c.text_path(w);c.set_source_rgb(*INK);c.set_line_width(26);c.stroke_preserve();c.set_source_rgb(*(YEL if on else WH));c.fill();c.restore()
       x+=d+sp
   c.restore()
 def wt(s,word,n=0):
-  "seconds into scene s when the n-th word starting with `word` is spoken"
-  return [w[1] for w in T[s]["words"] if w[0].lower().startswith(word)][n]-T[s]["start"]
+  "seconds into scene s when the n-th `word` is spoken (exact word first, then words that start with it)"
+  W=[(w[0].lower().strip(".,?!'\""),w[1]) for w in T[s]["words"]];x=[b for a,b in W if a==word] or [b for a,b in W if a.startswith(word)]
+  return x[n]-T[s]["start"]
 
 TAN=(.93,.76,.50);TAN2=(.84,.63,.38);BR=(.45,.27,.18);GOLD=(1,.76,.15);RED=(.86,.20,.22);LB=(.30,.55,.85)
 def limb(c,p,col,w):
@@ -308,8 +315,11 @@ def tree(c,x,y,rot=True):
 # ---- detail layer: richer characters, props and textures ----
 dk=lambda col,k=.8:tuple(v*k for v in col)
 def line(c,p,col=INK,w=4,a=1):
+  if _bg[0]:a*=.45
   c.new_path();[c.line_to(*q) for q in p];c.set_source_rgba(*col,a);c.set_line_width(w);c.set_line_cap(1);c.stroke()
 def bez(c,p,col=INK,w=4,a=1):
+  p=list(p);p+=[p[-1]]*(-(len(p)-1)%3)
+  if _bg[0]:a*=.45
   c.new_path();c.move_to(*p[0])
   for i in range(1,len(p),3):c.curve_to(*p[i],*p[i+1],*p[i+2])
   c.set_source_rgba(*col,a);c.set_line_width(w);c.set_line_cap(1);c.stroke()
@@ -377,7 +387,7 @@ def shoe(c,x,y,a=0,s=1,col=BR):
   curve(c,[(-20,-20),(-24,0),(-24,10),(-20,16),(0,18),(30,18),(50,16),(52,2),(36,-6),(20,-8),(12,-12),(10,-18),(8,-22),(0,-24),(-12,-24),(-20,-20)],col,INK,6);rect(c,-24,13,78,9,(.92,.88,.80),INK,4)
   for i in range(3):line(c,[(8+i*8,-12+i*4),(16+i*8,-4+i*3)],WH,4)
   c.restore()
-def runner(c,x,y,s,t,shirt=PINK,hat=None,num=None,sp=11,mood=0,must=False,wob=0,pants=WH,hair=BR,skin=SK):
+def runner(c,x,y,s,t,shirt=PINK,hat=None,num=None,sp=11,mood=0,must=False,wob=0,pants=WH,hair=BR,skin=SK,arms=2):
   if s>.6 and mood!=3:shadow(c,x+10*s,y+352*s,150*s,26*s)
   c.save();c.translate(x,y-abs(math.sin(t*sp))*14*s);c.scale(s,s);c.rotate(.1+wob*math.sin(t*3)*.22);ph=t*sp;fl=math.sin(t*sp)
   def leg(p,far):
@@ -398,7 +408,7 @@ def runner(c,x,y,s,t,shirt=PINK,hat=None,num=None,sp=11,mood=0,must=False,wob=0,
     for q in(-27,27):
       for r in(-19,19):ell(c,q,r,3.4,3.4,(.55,.58,.65),INK,1.5)
     c.restore()
-  arm(ph+math.pi,0)
+  if arms==2:arm(ph+math.pi,0)
   limb(c,[(4,-10),(4,5)],skin,34)
   if hat is None:curve(c,[(-46,-70),(-72,-50+6*fl),(-66,-24+8*fl),(-44,-22),(-30,-30),(-34,-60),(-46,-70)],hair,INK,6)
   ell(c,10,-62,58,64,skin,INK,7);c.new_path();c.arc(6,-72,62,math.pi*.98,6.1);c.close_path();P(c,hair,INK,7)
@@ -434,7 +444,7 @@ def runner(c,x,y,s,t,shirt=PINK,hat=None,num=None,sp=11,mood=0,must=False,wob=0,
       p=(t*1.7+i/4)%1;c.save();c.translate(-50-90*p,-90-(20+14*i)*p+90*p*p);c.scale(1,1.5);c.arc(0,0,8*(1-p)+2,0,7);c.restore();c.set_source_rgba(.75,.93,1,.95*(1-p));c.fill()
   c.restore()
 _bust=bust
-def bust(c,x,y,s,shirt,num,wave=None,hat=None):
+def bust(c,x,y,s,shirt,num,wave=None,hat=None,mad=False):
   _bust(c,x,y,s,shirt,None,wave,hat);c.save();c.translate(x,y);c.scale(s,s)
   if num:rect(c,-36,92,72,54,(1,1,.97),INK,5);text(c,num,0,119,42,INK,font="Archivo Black",maxw=60)
   if wave is not None:
@@ -444,7 +454,10 @@ def bust(c,x,y,s,shirt,num,wave=None,hat=None):
   for q in(-1,1):ell(c,q*63,-36,11,16,SK,INK,6)
   for q in(-22,24):bez(c,[(q-12,-54),(q-5,-61),(q+5,-61),(q+12,-54)],BR,7);ell(c,q+2,-37,2.6,3,WH,None)
   for i in range(5):bez(c,[(-50+i*24,-60),(-44+i*21,-88),(-26+i*13,-104),(-8+i*4,-112)],dk(BR,.55),4,.8)
-  ell(c,2,-16,9,8,SK,INK,4);line(c,[(-22,4),(26,4)],INK,3);c.restore()
+  if mad:
+    ell(c,2,8,38,20,SK,None);bez(c,[(-18,18),(-8,4),(12,4),(22,18)],INK,8);ell(c,-22,-56,16,8,SK,None);ell(c,24,-56,16,8,SK,None);line(c,[(-38,-62),(-10,-48)],BR,9);line(c,[(40,-62),(12,-48)],BR,9);ell(c,2,-16,9,8,SK,INK,4)
+  else:ell(c,2,-16,9,8,SK,INK,4);line(c,[(-22,4),(26,4)],INK,3)
+  c.restore()
 def car(c,x,y,s,t):
   c.save();c.translate(x,y);c.scale(s,s);shadow(c,0,122,380,34,.34);c.restore()
   c.save();c.translate(x,y+math.sin(t*22)*4);c.scale(s,s)
@@ -472,7 +485,7 @@ def car(c,x,y,s,t):
     ell(c,0,0,62,62,TAN,INK,6)
     for i in range(6):c.rotate(math.pi/6);line(c,[(-58,0),(58,0)],INK,10);line(c,[(-56,0),(56,0)],(.62,.42,.24),5)
     c.restore();ell(c,0,0,18,18,YEL,INK,6);ell(c,-4,-5,5,4,WH,None);bez(c,[(-58,-40),(-44,-62),(-20,-72),(0,-73)],WH,5,.35);c.restore()
-def bottle(c,x,y,s,col,lab=None,rot=0):
+def bottle(c,x,y,s,col,lab=None,rot=0,cork=True):
   c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s)
   B=[(-28,-190),(-28,-110),(-90,-110),(-90,-40),(-90,40),(-90,120),(-90,170),(-30,170),(30,170),(90,170),(90,170),(90,120),(90,-40),(90,-110),(28,-110),(28,-190)]
   curve(c,B,tuple(min(1,v*1.25+.08) for v in col),INK,9);c.save();c.new_path();c.move_to(*B[0])
@@ -480,8 +493,10 @@ def bottle(c,x,y,s,col,lab=None,rot=0):
   c.close_path();c.clip();c.new_path();c.move_to(-100,-78);c.curve_to(-40,-92,40,-64,100,-78);c.line_to(100,180);c.line_to(-100,180);c.close_path();c.set_source_rgb(*col);c.fill();bez(c,[(-100,-78),(-40,-92),(40,-64),(100,-78)],WH,6,.7)
   for i,(q,r) in enumerate(((-60,-50),(-20,-46),(48,-52),(66,130),(-50,140),(10,150),(30,-44))):c.new_path();c.arc(q,r,5+i%3*2,0,7);c.set_source_rgba(1,1,1,.5);c.set_line_width(3);c.stroke()
   g=C.LinearGradient(-90,0,90,0);g.add_color_stop_rgba(0,1,1,1,.35);g.add_color_stop_rgba(.3,1,1,1,0);g.add_color_stop_rgba(.75,0,0,.1,0);g.add_color_stop_rgba(1,0,0,.1,.38);c.set_source(g);c.paint();c.restore()
-  rect(c,-34,-150,68,14,dk(col,.7),INK,6);rect(c,-32,-228,64,50,(.76,.55,.36),INK,8)
-  for q,r in((-16,-212),(6,-200),(18,-216),(-6,-190)):ell(c,q,r,4,3,(.45,.28,.16),None)
+  rect(c,-34,-150,68,14,dk(col,.7),INK,6);
+  if cork:
+    rect(c,-32,-228,64,50,(.76,.55,.36),INK,8)
+    for q,r in((-16,-212),(6,-200),(18,-216),(-6,-190)):ell(c,q,r,4,3,(.45,.28,.16),None)
   rect(c,-91,-34,182,140,(.97,.92,.80),INK,7);rect(c,-80,-24,160,120,None,dk((.97,.92,.80),.6),4)
   for q,r in((-1,-1),(1,-1),(-1,1),(1,1)):ell(c,q*70,36+r*50,5,5,PINK,None)
   if lab:
@@ -517,39 +532,62 @@ def flags(c,t,y,n=9,sag=50):
   for i in range(n):
     x=(P0[i][0]+P0[i+1][0])/2;z=(P0[i][1]+P0[i+1][1])/2;k=8*math.sin(t*5+i);poly(c,[(x-34,z),(x+34,z),(x+k,z+70)],(PINK,YEL,LB,WH,GR)[i%5],INK,5)
 
+# ---- calm backgrounds: everything behind the main subject goes through soft() ----
+_soft={}
+def soft(c,draw,key=None,blur=7,fade=.24,tint=(.92,.95,.98),sat=.74):
+  """Paint draw(ctx) as a quiet backdrop: thin tinted outlines, less colour, lighter and slightly out of focus.
+  Give key="name" when the backdrop does not move: it is then drawn once and reused (much faster)."""
+  im=_soft.get(key) if key else None
+  if im is None:
+    import cv2
+    s=C.ImageSurface(C.FORMAT_RGB24,W//2+60,H//2+60);k=C.Context(s);k.set_line_join(1);k.scale(.5,.5);k.translate(60,60);_bg[0]=1
+    try:draw(k)
+    finally:_bg[0]=0
+    s.flush();a=np.frombuffer(s.get_data(),np.uint8).reshape(H//2+60,W//2+60,4)
+    b=a[:,:,:3].copy();g=cv2.cvtColor(cv2.cvtColor(b,cv2.COLOR_BGR2GRAY),cv2.COLOR_GRAY2BGR);b=cv2.addWeighted(b,sat,g,1-sat,0)
+    b=cv2.addWeighted(b,1-fade,np.full_like(b,[int(255*v) for v in tint[::-1]]),fade,0)
+    if blur:b=cv2.GaussianBlur(b,(0,0),blur/2)
+    a[:,:,:3]=b;s.mark_dirty();im=s
+    if key:_soft[key]=im
+  c.save();c.translate(-60,-60);c.scale(2,2);c.set_source_surface(im,0,0);c.paint();c.restore()
+def spot(c,x,y,r,a=.5):
+  "a gentle pool of light behind the main subject"
+  g=C.RadialGradient(x,y,0,x,y,r);g.add_color_stop_rgba(0,1,.98,.9,a);g.add_color_stop_rgba(1,1,.98,.9,0);c.set_source(g);c.paint()
 # ---- camera, transitions, light and film texture: applied to every scene automatically ----
 import cv2
 cv2.setNumThreads(1)
 SC=[]
 _yy,_xx=np.mgrid[0:H,0:W].astype(np.float32);_r=np.sqrt(((_xx-W/2)/(W*.80))**2+((_yy-H*.45)/(H*.68))**2)
-_VIG=cv2.merge([np.uint8(255*np.clip(1.0-.27*np.clip(_r-.45,0,1)**1.4*1.9,0,1))]*3);del _yy,_xx,_r
+_VIG=cv2.merge([np.uint8(255*np.clip(1.0-.17*np.clip(_r-.45,0,1)**1.4*1.9,0,1))]*3);del _yy,_xx,_r
 _g=np.random.default_rng(7);_GR=[]
 for _ in range(5):
-  _n=cv2.GaussianBlur(_g.normal(0,1,(H,W)).astype(np.float32),(0,0),.8);_n=_n/_n.std()*1.9;_GR.append((cv2.merge([np.uint8(np.clip(_n,0,30))]*3),cv2.merge([np.uint8(np.clip(-_n,0,30))]*3)))
+  _n=cv2.GaussianBlur(_g.normal(0,1,(H,W)).astype(np.float32),(0,0),.8);_n=_n/_n.std()*1.0;_GR.append((cv2.merge([np.uint8(np.clip(_n,0,30))]*3),cv2.merge([np.uint8(np.clip(-_n,0,30))]*3)))
 def _scene(i,t):
   u=t-T[i]["start"];d=T[i]["end"]-T[i]["start"];s=C.ImageSurface(C.FORMAT_RGB24,W,H);c=C.Context(s);c.set_line_join(1)
-  z=1.02+.045*cl(u/d)+(.10*(1-eo(u/.35)) if i else 0);dx=5*math.sin(t*1.7);dy=5*math.sin(t*1.3+1);c.translate(W/2+dx,H*.42+dy);c.scale(z,z);c.translate(-W/2,-H*.42)
+  z=1.01+.03*cl(u/d);dx=dy=0;c.translate(W/2+dx,H*.42+dy);c.scale(z,z);c.translate(-W/2,-H*.42)
   _kick[0]=_kick[1]=0;SC[i](c,u);k=tuple(_kick);s.flush();im=np.frombuffer(s.get_data(),np.uint8).reshape(H,W,4)[:,:,2::-1].copy()
   if k[0]>1:im=cv2.warpAffine(im,np.float32([[1,0,k[0]*math.sin(t*95)],[0,1,k[0]*math.cos(t*81)]]),(W,H),borderMode=cv2.BORDER_REFLECT)
   if k[1]>.02:im=cv2.addWeighted(im,1-k[1],np.full_like(im,255),k[1],0)
   return im
-TR=.2
+TR=.2;WHIP=set();NOCAP=set()
 def frame(n):
   t=n/FPS;i=next((k for k in range(len(SC)) if t<T[k]["end"]),len(SC)-1);im=_scene(i,t);u=t-T[i]["start"]
-  if i and u<TR:  # whip pan from the last scene, direction changes each time
+  if i in WHIP and u<TR:  # whip pan from the last scene, direction changes each time
     k=1-(1-u/TR)**3;v=3*(1-u/TR)**2;old=_scene(i-1,T[i]["start"]-1e-3);out=np.empty_like(im)
     if i%3:
       o=int(W*k);A,B=(old,im) if i%3==1 else (im,old)
       if i%3==1:out[:,:W-o]=old[:,o:];out[:,W-o:]=im[:,:o]
       else:out[:,o:]=old[:,:W-o];out[:,:o]=im[:,W-o:]
-      b=int(150*v/3)|1;im=cv2.blur(out,(b,1))
+      b=int(70*v/3)|1;im=cv2.blur(out,(b,1))
     else:
-      o=int(H*k);out[:H-o]=old[o:];out[H-o:]=im[:o];b=int(220*v/3)|1;im=cv2.blur(out,(1,b))
+      o=int(H*k);out[:H-o]=old[o:];out[H-o:]=im[:o];b=int(90*v/3)|1;im=cv2.blur(out,(1,b))
   sm=cv2.resize(im,(W//4,H//4),interpolation=cv2.INTER_AREA);gl=cv2.GaussianBlur(cv2.subtract(sm,np.full_like(sm,205)),(0,0),14);im=cv2.add(im,cv2.resize(gl,(W,H),interpolation=cv2.INTER_LINEAR))  # glow
   im=cv2.multiply(im,_VIG,scale=1/255)
-  s=C.ImageSurface(C.FORMAT_RGB24,W,H);buf=np.frombuffer(s.get_data(),np.uint8).reshape(H,W,4);cv2.cvtColor(im,cv2.COLOR_RGB2BGRA,dst=buf);s.mark_dirty();cap(C.Context(s),T[i]["words"],t);s.flush();im=buf[:,:,2::-1]
+  s=C.ImageSurface(C.FORMAT_RGB24,W,H);buf=np.frombuffer(s.get_data(),np.uint8).reshape(H,W,4);cv2.cvtColor(im,cv2.COLOR_RGB2BGRA,dst=buf);s.mark_dirty();cap(C.Context(s),T[i]["words"],t,T[i].get("line1",0) if i in NOCAP else 0);s.flush();im=buf[:,:,2::-1]
   p,q=_GR[(n//2)%5];return cv2.subtract(cv2.add(np.ascontiguousarray(im),p),q)
-def run(scenes):
+def run(scenes,whip=(),nocap=()):
+  "whip: scene numbers entered with a whip pan (default is a clean cut). nocap: scenes whose FIRST line has no captions because the on-screen title already says it"
+  WHIP.update(whip);NOCAP.update(nocap)
   SC[:]=scenes;N=int(T[-1]["end"]*FPS);a=sys.argv[1:]
   if not a:return
   if a[0]=="stills":

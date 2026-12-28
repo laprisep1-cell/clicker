@@ -30,9 +30,28 @@ def ding():
   t=np.arange(int(.7*sr))/sr;return sum(np.sin(6.2832*f*t)*g for f,g in((1320,1),(2640,.5),(3960,.25),(1980,.4)))*np.exp(-t*6)*.4
 def riser(d=.5):
   t=np.arange(int(d*sr))/sr;return lp(rng.normal(size=len(t)),5)*(t/d)**2*.9+np.sin(6.2832*(200*t+500*t*t/d))*(t/d)**2*.2
+def trombone():
+  "sad wah-wah, for one big failure"
+  o=[]
+  for j,(f,d) in enumerate(((233,.26),(220,.26),(208,.26),(196,.7))):
+    t=np.arange(int(d*sr))/sr;p=6.2832*f*t+(.25*np.sin(6.2832*6*t) if j==3 else 0);w=.55+.45*np.sin(6.2832*(1/d)*t-1.57);o.append(sum(np.sin(k*p)/k**(1.1+1.2*(1-w.mean())) for k in range(1,8))*w*np.minimum(1,t*60)*np.minimum(1,(d-t)*25))
+  return np.concatenate(o)*.5
+def scratch():
+  "record scratch: use together with a comic pause"
+  t=np.arange(int(.32*sr))/sr;n=rng.normal(size=len(t));f=900+2600*np.abs(np.sin(6.2832*3.1*t));return (lp(n,3)-lp(n,14))*(.4+.6*np.sin(np.cumsum(f)/sr*.8)**2)*np.exp(-t*5)*1.4
+def boing():
+  t=np.arange(int(.5*sr))/sr;return np.sin(6.2832*(170*t+16*np.sin(6.2832*11*t)*np.exp(-t*5)))*np.exp(-t*7)*.8
+def plop():
+  t=np.arange(int(.14*sr))/sr;return np.sin(6.2832*(520*t-1500*t*t))*np.exp(-t*30)*.8
+def crickets(d=.8):
+  t=np.arange(int(d*sr))/sr;return np.sin(6.2832*4300*t)*(np.sin(6.2832*28*t)>0)*((t*2.6)%1<.45)*.10
 def mix():
   from scipy.signal import fftconvolve
-  bed=m*.34+x[:N]*.26;out=[]
+  g=np.ones(N)  # the music drops out during every comic pause, so the joke lands in silence
+  for s in T:
+    for a,b in s.get("beats",[]):
+      if b-a>=.28:g[int(max(0,a-.02)*sr):int(b*sr)]=.05
+  g=np.convolve(g,np.ones(960)/960,"same");bed=m*.27*g+x[:N]*.24;out=[]
   for ch in(0,1):
     r=np.random.default_rng(20+ch);tt=np.arange(int(.9*sr))/sr;ir=r.normal(size=len(tt))*np.exp(-tt*7);ir[:int(.012*sr)]=0;ir/=np.sqrt((ir**2).sum());out.append(bed+.16*fftconvolve(bed,ir)[:N])
   sf.write("bed.wav",np.stack(out,1),sr)

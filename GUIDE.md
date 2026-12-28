@@ -1,37 +1,56 @@
 # Strange history videos: production guide
 
-One true, strange history story per vertical video: 1080x1920, 60 fps, 33 to 42 seconds, 8 to 10 scenes. (The example here is shorter, at 23 seconds. Match its pace, not its length.) The files here are a finished example (the 1904 Olympic marathon). Replace its content, keep its quality.
+One true, strange history story per vertical video, told like a funny friend telling it: 1080x1920, 60 fps, 33 to 42 seconds, 7 to 9 scenes. The files here are a finished example (the 1904 Olympic marathon). Copy its tone, calm and timing. Never copy its story or scenes.
 
 ## Rules
-- The narrator is ALWAYS a man: Kokoro voice `am_michael`, speed 1.28. Never a female voice.
+- The narrator is ALWAYS a man: Kokoro voice `am_fenrir`, acted with the styles below. Never a female voice.
 - Always music (`music.py`, original and royalty-free). Free tools only.
-- ONE storyline with one payoff. Cut every side fact. Something new on screen at least every 1.5 seconds.
-- NO channel name, logo, folder card or sign-off. End on the story's last line.
-- Check every claim against at least two sources. Theories are called theories. No gore, sexual content, living private people or recent tragedies. No copyrighted characters or logos.
+- ONE storyline with one payoff. NO channel name, logo, folder card or sign-off.
+- Check every claim against at least two sources. Jokes may exaggerate a feeling, never a fact. Never invent what someone said, felt or did.
+- No gore, sexual content, living private people or recent tragedies. Never joke about victims or deaths. No copyrighted characters or logos.
+
+## 1. The first 3 seconds decide everything
+- FRAME 1 must work as a still with no sound: ONE big character, face large, in an obviously wrong situation, already moving. A viewer should get it in one second.
+- Lead with something everybody knows: a famous person, place, event, animal or object, in everyday words. If the person is not famous, hook with the known thing around them ("Olympic gold", "the Eiffel Tower", "a pirate"), not with their name.
+- First line: under 2 seconds, normal words, a known thing plus an absurd fact. Leave the "why" or "how" open.
+- Then a short pause and a twist by second 3 ("On rat poison."). By second 5, a second promise that it gets better ("And he wasn't even the worst cheater that day.").
+- No date, place name or background in the first 5 seconds. No cut before second 5: add one new thing inside the same shot.
+- Title: 4 words or fewer per line, on screen from frame 1. Use `nocap=[0]` so captions don't repeat it.
+- Write 5 different hooks, then pick the one a stranger would understand and repeat to a friend.
+
+## 2. Funny
+- Tone: dry, warm, a bit unimpressed, like a friend who can't believe this is real. Everyday words. Short sentences. Talk to the viewer.
+- Setup, then pause, then a short punchline. The funny word goes LAST. Stop after it, never explain the joke.
+- One joke every 5 to 7 seconds, from: understatement ("Small problem."), modern comparison, treating madness as normal ("So, breakfast."), a list of three where the third is wrong, calling back an earlier joke at the end.
+- At least two jokes are visual only: a reaction face, a bird giving up in the heat, the culprit driving past in the background.
+- The last line is the best punchline, and it is true. End half a second after it.
+- Read the script as a stranger. Cut any line that is only information or that sounds like a textbook.
+
+### Acting the voice (`voice.py`)
+Start a line with `{style pause}`. Styles: `norm` friendly, `fast` for rattling off a list, `big` fake excitement, `dry` flat and slow for punchlines. The pause is silence BEFORE the line, 0.25 to 0.45 seconds before a punchline. The music drops out in pauses of 0.28 or more. Use at most five of those, or they stop being funny.
+Write `1904=nineteen_oh_four` when speech differs from the caption.
+
+## 3. Calm visuals
+- ONE thing to look at. Per shot: one main character or object, at most two others, large and sharp.
+- EVERYTHING behind the subject goes through `soft(c, draw, "key")`: simple big shapes, muted and blurred. Two or three shapes are enough: sky, one landmark, ground. No birds, wires, windows, signs, texture or bystanders with faces. Use `spot()` to lift the subject.
+- No foreground row of heads, fences or props. Empty space is good, including the bottom third.
+- Keep the fine detail for the main character and the one important object.
+- ONE piece of text at a time besides captions. Remove the old one when a new one arrives.
+- ONE movement at a time. The subject moves, the rest stays still. A new thing every 2 to 4 seconds, not faster.
+- Clean cuts by default. At most one whip pan (`whip=[n]`), one or two `hit()`, no flashing.
+- 3 or 4 main colours per scene. The brightest colour belongs to the subject.
+- Hold still during a comic pause, so the face does the joke.
 
 ## Files
-- `kit.py`: the engine. Do not rewrite it. It adds camera moves, whip transitions, shading, glow, vignette, film grain and captions to every scene by itself.
-- `voice.py`: change only the script `S`, one list per scene. Write `1904=nineteen_oh_four` when speech differs from the caption. Makes `vo.wav` and `timing.json`.
-- `ep.py`: starts with `from kit import *`, then one function per scene `s0(c,t)`, `s1(c,t)`..., then `run([s0,s1,...])`. `t` is seconds into the scene. `wt(scene,"word",n)` is when a word is spoken; time every reveal to one.
-- `sfx.py`: sound helpers. `sound.py`: the cues for this episode, ending in `mix()`.
-
-## Drawing helpers in kit.py
-`rect ell poly curve limb text tag rays shadow hit cloudless clouds cloud pine road dust runner bust car dog tree apple bottle skull farm crouch kettle meat vulture face` and the easings `eo back cl`. Detail helpers: `wood bricks cobbles grass window birds pole flags crowd person fist shoe line bez dk`. `runner` takes `shirt hat num mood must pants hair skin`; mood 0 happy, 1 worried, 2 dizzy, 3 asleep. `crowd(c,t,y,rows,up)` has up=1 cheering, 0 disappointed. `curve` needs 1 + 3n points. Most coordinates assume a 1080x1920 canvas.
-
-## Quality bar: every scene needs all of these
-1. Foreground, middle ground and background. Never one object on a plain colour, unless it is a deliberate title or reveal, and then use `rays` with motion.
-2. Purpose-drawn art for this story: people in the right clothes, real objects, a recognisable place. Draw at least three new props per video. Give characters a face, a clear pose and an action.
-3. Outlined shapes, so shading applies. `shadow` under anything that stands on ground.
-4. Motion in everything: idle movement, parallax, particles (dust, sparks, steam, confetti, rain).
-5. Reveals that pop with `back(...)`, and `hit(t,t0)` with a `thud` sound on the biggest moment or two. Not on every cut.
-6. FINE DETAIL on everything the viewer looks at. Build each prop in layers: base shape, inner shapes, panel lines or seams, a texture, a highlight, a small imperfection. Aim for 15 or more separate drawn parts on a hero prop (see `car` and `bottle`). People have fingers, ears, hair strands, eyebrows, clothing folds, buttons and shoes that fit the period. Surfaces have grain, bricks, cobbles, grass or stitching. No large blank areas: fill them with things that belong to the time and place, such as signs, birds, lamps, tools or bystanders.
-7. Period accuracy: clothes, buildings, vehicles and objects match the year and country.
-8. A visual joke or detail that rewards a second look.
-9. A sound effect on every reveal, timed to the word.
+- `kit.py`: the engine. Do not rewrite it.
+- `voice.py`: change only the script `S`. Makes `vo.wav` and `timing.json`.
+- `ep.py`: `from kit import *`, backdrops, one function per scene `s0(c,t)`..., then `run([s0,s1,...], whip=[..], nocap=[0])`. `wt(scene,"word",n)` is when a word is spoken; time every reveal to one.
+- `sfx.py`: sound helpers, including `scratch trombone boing plop crickets ding thud pop`. `sound.py`: this episode's cues, ending in `mix()`. One sound per joke, no more.
+- Drawing helpers: `rect ell poly curve limb text tag rays shadow hit soft spot cloudless pine dust runner bust car dog tree apple bottle person fist shoe line bez dk wood` and the easings `eo back cl`. `runner` takes `shirt hat num mood must pants hair skin arms`; mood 0 happy, 1 worried, 2 dizzy, 3 asleep. `bust(..., mad=True)` is angry.
 
 ## Steps
-1. `bash setup.sh`, then edit the script and run `python3 voice.py`.
+1. `bash setup.sh`, write the script, run `python3 voice.py`.
 2. Write `ep.py` and `sound.py`.
-3. `python3 ep.py stills <12 times across the video>` and look at `sheet.jpg`. Fix empty areas, overlaps, clipped text, misshapen art and anything that looks unfinished. Repeat until every frame would look good as a thumbnail. Do at least two rounds.
-4. Keep captions clear at y 1390. Key art between y 200 and 1250, x 70 to 960. Titles and tags at most 880 wide, because the camera zooms in.
-5. `python3 sound.py NNN` and `bash build.sh "NNN Title.mp4"` (about 2 to 4 minutes; run it with a long timeout). Check length, loudness near -14 LUFS, and the first and last frames.
+3. `python3 ep.py stills <12 times, including 0, 0.5, 1, 2 and 3>` and look at `sheet.jpg`. For each frame ask: where does my eye go first? If there are two answers, remove something. Fix clipped text, overlaps and misshapen art. Do at least two rounds.
+4. Captions sit at y 1390. Key art between y 200 and 1290, x 70 to 960. Titles at most 880 wide.
+5. `python3 sound.py NNN` and `bash build.sh "NNN Title.mp4"` (about 2 to 4 minutes; use a long timeout). Check length, loudness near -14 LUFS, and the first and last frames.
