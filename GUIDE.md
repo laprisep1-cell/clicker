@@ -1,12 +1,13 @@
 # Strange history videos: production guide
 
-One true, strange history story per vertical video, told like a funny friend telling it: 1080x1920, 60 fps, 33 to 42 seconds, 7 to 9 scenes. The files here are a finished example (the 1904 Olympic marathon). Copy its tone, calm and timing. Never copy its story or scenes.
+One true, strange history story per vertical video, told by a furious, swearing narrator who cannot believe how stupid history is: 1080x1920, 60 fps, 33 to 44 seconds, 7 to 9 scenes. The files here are a finished example (the 1904 Olympic marathon). Copy its tone, calm and timing. Never copy its story or scenes.
 
 ## Rules
 - The narrator is ALWAYS a man: Kokoro voice `am_fenrir`, acted with the styles below. Never a female voice.
 - Always music (`music.py`, original and royalty-free). Free tools only.
 - ONE storyline with one payoff. NO channel name, logo, folder card or sign-off.
 - Check every claim against at least two sources. Jokes may exaggerate a feeling, never a fact. Never invent what someone said, felt or did.
+- He swears at situations, decisions and bad ideas. NEVER slurs, never insults about race, religion, sex, gender, sexuality, disability or nationality, never sexual swearing about a person, never at the viewer.
 - No gore, sexual content, living private people or recent tragedies. Never joke about victims or deaths. No copyrighted characters or logos.
 
 ## 1. The first 3 seconds decide everything
@@ -18,16 +19,18 @@ One true, strange history story per vertical video, told like a funny friend tel
 - Title: 4 words or fewer per line, on screen from frame 1. Use `nocap=[0]` so captions don't repeat it.
 - Write 5 different hooks, then pick the one a stranger would understand and repeat to a friend.
 
-## 2. Funny
-- Tone: dry, warm, a bit unimpressed, like a friend who can't believe this is real. Everyday words. Short sentences. Talk to the viewer.
-- Setup, then pause, then a short punchline. The funny word goes LAST. Stop after it, never explain the joke.
-- One joke every 5 to 7 seconds, from: understatement ("Small problem."), modern comparison, treating madness as normal ("So, breakfast."), a list of three where the third is wrong, calling back an earlier joke at the end.
+## 2. Angry and funny
+- Character: a guy who starts almost calm, reads the next fact, and loses it. The anger is comic outrage at how dumb or unfair the situation is. He is on the side of common sense.
+- Swear often and uncensored: "fuck" or "fucking" in nearly every scene, about 10 to 15 times per video, plus shit, bullshit, damn, hell and ass. Say it and show it in the captions. Put it where the stress naturally falls ("In a fucking MARATHON!"). Vary it. If a swear doesn't make the line funnier or angrier, cut it.
+- Keep the big on-screen titles clean. The swearing lives in the voice and captions.
+- Rhythm: calm fact, short pause, explosion. Never shout every line: at least a third of the lines are `norm` or `dry`, or the anger stops working.
+- The funny word goes LAST. Never explain the joke. One joke every 5 to 7 seconds: rage at common sense being ignored, a rhetorical question ("Who the fuck planned this?!"), repeating a fact because he can't believe it ("RAT fucking POISON!"), sarcasm, calling back an earlier joke at the end.
 - At least two jokes are visual only: a reaction face, a bird giving up in the heat, the culprit driving past in the background.
-- The last line is the best punchline, and it is true. End half a second after it.
-- Read the script as a stranger. Cut any line that is only information or that sounds like a textbook.
+- The last line is the best explosion, and it is true. End half a second after it.
+- Cut any line that is only information or that sounds like a textbook.
 
 ### Acting the voice (`voice.py`)
-Start a line with `{style pause}`. Styles: `norm` friendly, `fast` for rattling off a list, `big` fake excitement, `dry` flat and slow for punchlines. The pause is silence BEFORE the line, 0.25 to 0.45 seconds before a punchline. The music drops out in pauses of 0.28 or more. Use at most five of those, or they stop being funny.
+Start a line with `{style pause}`. Styles: `mad` furious (adds bigger pitch swings and a growl), `norm` trying to stay calm, `dry` flat and slow, `big` fake excitement, `fast` for rattling off a list. Keep `mad` lines short and end them with an exclamation mark. Write one or two stressed words per video line in CAPITALS. The pause is silence BEFORE the line, 0.25 to 0.45 seconds before a punchline. The music drops out in pauses of 0.28 or more. Use at most five of those, or they stop being funny.
 Write `1904=nineteen_oh_four` when speech differs from the caption.
 
 ## 3. Calm visuals
@@ -37,7 +40,7 @@ Write `1904=nineteen_oh_four` when speech differs from the caption.
 - Keep the fine detail for the main character and the one important object.
 - ONE piece of text at a time besides captions. Remove the old one when a new one arrives.
 - ONE movement at a time. The subject moves, the rest stays still. A new thing every 2 to 4 seconds, not faster.
-- Clean cuts by default. At most one whip pan (`whip=[n]`), one or two `hit()`, no flashing.
+- Clean cuts by default. At most one whip pan (`whip=[n]`), `hit(t,t0,14,0)` for a small shake on the 3 or 4 biggest outbursts, no flashing.
 - 3 or 4 main colours per scene. The brightest colour belongs to the subject.
 - Hold still during a comic pause, so the face does the joke.
 

@@ -37,10 +37,10 @@ def s0(c,t):  # HOOK: one big face, medal on, already drinking poison. No cut fo
   ribbon(c,400,960,455,1130);medal(c,455,1165,1.05,.06*math.sin(t*4))
   sh=(385,955);el=(560,1080);h=(640,1000-16*tip);limb(c,[sh,el,h],SK,54);limb(c,[sh,((sh[0]+el[0])/2-20,(sh[1]+el[1])/2)],WH,88)
   k=1+.10*max(0,1-abs(t-p-.12)*5);bottle(c,h[0]+38,h[1]-60,.95*k,GR,None,-.62-.16*tip,cork=False);fist(c,h[0]+6,h[1]+6,-.3,2.1)
-  text(c,"HE WON GOLD",520,250,170,WH,st=26)
+  hit(t,g+.5,9,0);text(c,"HE WON GOLD",520,250,170,WH,st=26)
   text(c,"ON RAT POISON",520,430,170,PINK,st=26,sc=back((t-p)/.2),maxw=880)
 def s1(c,t):
-  d=wt(1,"lovely");soft(c,country,"country");n=wt(1,"ninety")
+  d=wt(1,"who");soft(c,country,"country");n=wt(1,"ninety")
   hicks(c,430,880,1.45,t*.6,sp=5,mood=1)
   if t<n:tag(c,"1904",520,330,190,WH,INK,back(t/.25))
   else:text(c,"90\u00b0F",520,350,300,PINK,st=34,sc=back((t-n)/.25))
@@ -54,12 +54,13 @@ def s1(c,t):
     else:line(c,[(34,-24),(46,-12)],INK,5);line(c,[(46,-24),(34,-12)],INK,5)
     c.restore()
 def s2(c,t):
-  k=wt(2,"small");g=wt(2,"car")-.12;soft(c,stadium,"stadium")
+  k=wt(2,"bullshit");g=wt(2,"car")-.12;soft(c,stadium,"stadium")
   x=-200+660*eo(t/1.2);lorz(c,x-60,880,1.35,t if t<k else k,sp=9 if t<k else 0,mood=0 if t<k else 1)
   if t<k:
     R=random.Random(8)
     for i in range(16):y=(R.uniform(0,1300)+t*R.uniform(220,340))%1300;c.save();c.translate(R.uniform(60,1020),y);c.rotate(t*4+i);rect(c,-13,-8,26,16,(PINK,YEL,LB)[i%3],None);c.restore()
     text(c,"WINNER!",520,340,260,YEL,st=32,sc=back((t-wt(2,"fred"))/.25))
+  hit(t,g+.12,16,0)
   if t>g:car(c,1500-730*eo((t-g)/.35),1195,.92,t*.2);text(c,"TOOK A CAR",520,340,200,PINK,st=30,sc=back((t-g)/.2))
 def s3(c,t):
   soft(c,lambda k:lane(k,t,520),None);x=520;y=1180+4*math.sin(t*20);bust(c,x-78,y-280,1.2,PINK,"31",t);car(c,x,y,1.25,t);tag(c,"MILE 9",520,380,170,YEL,INK,back((t-wt(3,"mile"))/.22))
@@ -69,10 +70,10 @@ def s4(c,t):
   else:
     trainer(c,1300-460*eo((t-p)/.35),880,1.4,0);q=wt(4,"plan");text(c,"!",850,520,240,YEL,st=30,sc=back((t-q)/.2))
 def s5(c,t):
-  soft(c,wall,"wall");a=wt(5,"rat");b=wt(5,"brandy");e=wt(5,"egg");f=wt(5,"breakfast");spot(c,520,800,620,.6)
+  soft(c,wall,"wall");a=wt(5,"rat");b=wt(5,"brandy");e=wt(5,"egg");f=wt(5,"what");spot(c,520,800,620,.6)
   wood(c,-60,1090,1200,150,(.60,.42,.27),2,4)
   if t<f-.05:
-    if t<b-.08:x="RAT POISON";bottle(c,520,910,1.5*back((t-a+.12)/.2),GR,None,.03*math.sin(t*5))
+    if t<b-.08:x="RAT POISON";hit(t,wt(5,"rat",1),16,0);bottle(c,520,910,1.5*back((t-a+.12)/.2),GR,None,.03*math.sin(t*5))
     elif t<e-.08:x="+ BRANDY";bottle(c,520,910,1.5,(.75,.42,.18),"XXX",.03*math.sin(t*5))
     else:
       x="+ EGG WHITES";egg(c,520,930,1.45)
@@ -99,5 +100,5 @@ def s7(c,t):
   else:
     soft(c,lambda k:lane(k,t,420),None);lorz(c,480,870,1.5,t,sp=10)
     if t<f:tag(c,"BOSTON, 1905",520,340,150,WH,INK,back((t-b)/.22))
-    else:text(c,"ON FOOT",520,340,270,YEL,st=34,sc=back((t-f)/.18))
+    else:hit(t,f+.12,14,0);text(c,"ON FOOT",520,340,270,YEL,st=34,sc=back((t-f)/.18))
 run([s0,s1,s2,s3,s4,s5,s6,s7],whip=[3],nocap=[0])

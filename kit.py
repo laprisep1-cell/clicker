@@ -195,7 +195,7 @@ def cap(c,words,t,after=0):
       if (k==i)==bool(on):
         u=max(0,t-words[k][1]);q=1+(.07*min(1,6/len(w))*math.exp(-u*9)*math.cos(u*16) if on else 0);c.save();c.translate(x+d/2,1392);c.scale(q,q);c.translate(-x-d/2,-1392)
         c.new_path();c.move_to(x,1430);c.text_path(w);c.set_source_rgba(.05,.03,.15,.45);c.set_line_width(26);c.stroke_preserve();c.fill()
-        c.new_path();c.move_to(x,1420);c.text_path(w);c.set_source_rgb(*INK);c.set_line_width(26);c.stroke_preserve();c.set_source_rgb(*(YEL if on else WH));c.fill();c.restore()
+        c.new_path();c.move_to(x,1420);c.text_path(w);c.set_source_rgb(*INK);c.set_line_width(26);c.stroke_preserve();c.set_source_rgb(*((1,.30,.25) if on and words[k][3:]==['mad'] else YEL if on else WH));c.fill();c.restore()
       x+=d+sp
   c.restore()
 def wt(s,word,n=0):
