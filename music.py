@@ -1,41 +1,70 @@
-# Original, royalty-free score made in code. track(seconds, seed) -> mono array at 48 kHz. Seed changes key, tempo and tune.
-import numpy as np,random
-sr=48000
-def track(D,seed=1):
-  R=random.Random(seed);rng=np.random.default_rng(seed);N=int(D*sr);m=np.zeros(N+sr*3)
-  bpm=R.choice([104,110,116,122]);b=60/bpm/2;root=R.choice([43,45,46,48]);f=lambda n:440*2**((n-69)/12)
-  prog=R.choice([[0,0,8,7],[0,5,8,7],[0,3,5,7],[0,8,5,7]]);sc=[0,2,3,5,7,8,11,12]
+# THE CHANNEL THEME. Original, made in code, royalty-free. It is the SAME song in every video: do not change it.
+#   track(seconds) -> the theme     rage(seconds) -> the angry layer, faded in by sfx.py while the narrator is mad
+# The hook: "da da - DUM da - da da-da dum ... STOMP STOMP"
+import numpy as np
+sr=48000;BPM=126;B=60/BPM/2;ROOT=50  # eighth notes, D minor
+f=lambda n:440*2**((n-69)/12)
+_=None
+# scale steps in semitones above D; one list per bar of eight eighth notes
+HOOK=[[7,7,_,8,7,_,3,_],[5,3,0,_,'S',_,'S',_],[7,7,_,8,7,_,3,_],[5,3,-1,_,'S','S','S',_]]
+LIFT=[[0,_,3,5,_,6,7,_],[_,8,7,_,'S',_,'S',_],[12,_,10,8,_,7,5,_],[3,2,0,_,'S','S','S',_]]
+FORM=[HOOK,HOOK,LIFT,HOOK]
+CHORD=[[0,0,0,0],[0,0,-4,-5],[5,0,-4,-5],[0,0,-4,-5]]  # bass note per bar
+T=lambda d:np.arange(int(d*sr))/sr
+def _env(t,d,a=.006,r=.03):return np.minimum(1,t/a)*np.clip((d-t)/r,0,1)
+def _whistle(n,d,rng):
+  t=T(d);v=1+.006*np.sin(6.2832*5.5*t)*np.minimum(1,t*6)-.045*np.exp(-t*45);p=6.2832*np.cumsum(f(n)*v)/sr
+  br=rng.normal(size=len(t));br=br-np.convolve(br,np.ones(12)/12,"same");return (np.sin(p)+.10*np.sin(2*p)+.035*br)*_env(t,d,.018,.05)
+def _pluck(n,d=.32):t=T(d);return sum(np.sin(6.2832*f(n)*k*t)*np.exp(-t*(8+5*k))/k**1.2 for k in range(1,8))*np.minimum(1,t*600)
+def _tuba(n,d):t=T(d);p=6.2832*f(n)*t;return np.tanh(1.5*(np.sin(p)+.55*np.sin(2*p)+.3*np.sin(3*p)+.12*np.sin(5*p)))*np.exp(-t*3.2)*_env(t,d,.012,.04)
+def _brass(n,d):
+  t=T(d);b=1-np.exp(-t*28);return sum(np.sin(6.2832*f(n)*k*t*(1+.0008*k))*b**(.6*k)/k**.9 for k in range(1,12))*_env(t,d,.012,.05)*np.exp(-t*2)
+def _stomp(rng):
+  t=T(.42);n=rng.normal(size=len(t));n=np.convolve(n,np.ones(40)/40,"same");return np.sin(6.2832*(52*t+9*(1-np.exp(-t*34))/3))*np.exp(-t*12)*1.25+n*np.exp(-t*20)*2.6
+def _clap(rng):
+  t=T(.26);n=rng.normal(size=len(t));n=np.convolve(n-np.convolve(n,np.ones(10)/10,"same"),np.ones(2)/2,"same");e=sum(np.where(t>o,np.exp(-(t-o)*k),0) for o,k in((0,190),(.011,190),(.023,190),(.034,24)));return n*e*.55
+def _hat(rng):t=T(.045);n=rng.normal(size=len(t));return (n-np.convolve(n,np.ones(4)/4,"same"))*np.exp(-t*95)
+def _grid(D):
+  bars=[(b,c) for sec,ch in zip(FORM,CHORD) for b,c in zip(sec,ch)];k=0
+  while k*8*B<D:
+    yield k,k*8*B,*bars[k%16],(k//4)%4;k+=1
+def track(D,seed=0):
+  rng=np.random.default_rng(3);N=int(D*sr);m=np.zeros(N+sr*3)
   def add(s,t,g):
     i=int(t*sr)
     if 0<=i<N:m[i:i+len(s)]+=s[:len(m)-i]*g
-  T=lambda d:np.arange(int(d*sr))/sr
-  def piz(n,d=.45):t=T(d);return sum(np.sin(6.2832*f(n)*k*t)*np.exp(-t*(7+4*k))/k**1.3 for k in range(1,8))*np.minimum(1,t*500)
-  def clar(n,d):
-    t=T(d);p=6.2832*f(n)*t+.05*np.sin(6.2832*5.2*t);return (np.sin(p)+.42*np.sin(3*p)+.18*np.sin(5*p))*np.minimum(1,t*45)*np.minimum(1,(d-t)*22)
-  def tuba(n,d=.34):t=T(d);p=6.2832*f(n)*t;return (np.sin(p)+.5*np.sin(2*p)+.25*np.sin(3*p)+.1*np.sin(4*p))*np.minimum(1,t*70)*np.exp(-t*4.5)*np.minimum(1,(d-t)*40)
-  def noise(d,k,hp):t=T(d);n=rng.normal(size=len(t));return (n-np.convolve(n,np.ones(hp)/hp,"same"))*np.exp(-t*k)
-  t=T(.16);kick=np.sin(6.2832*(48*t+11*(1-np.exp(-t*38))/3.8))*np.exp(-t*20)
-  tune=[[R.choice(sc) if R.random()<(.85 if s%2==0 else .45) else None for s in range(8)] for _ in range(2)]
-  form=[0,1,0,1,None,None,0,1];k=0
-  while k*b<D-1.6:
-    bar=k//8;s=k%8;t0=k*b+(.16*b if s%2 else 0);c=root+prog[bar%4];third=4 if prog[bar%4] in(7,8,3) else 3
-    if s in(0,4):add(tuba(c if s==0 else c-5),t0,.95);add(kick,t0,.8)
-    if s in(2,6):
-      for n in(12,12+third,19):add(piz(c+n,.3),t0,.33)
-      add(noise(.1,34,5),t0,.2)
-    if s%2:add(noise(.05,85,3),t0,.09)
-    q=form[bar%8]
-    if q is not None and bar>0:
-      n=tune[q][s]
-      if n is not None:
-        if s%4==0:n=min((0,third,7,12),key=lambda z:abs(z+prog[bar%4]-n))+prog[bar%4]
-        add(clar(root+24+n,b*.85),t0,.24);add(piz(root+36+n,.3),t0,.16)
-    elif bar>0 and s in(0,3,6):add(piz(root+24+sc[(s+bar)%8],.5),t0,.45)
-    k+=1
-  for i,n in enumerate((0,7,12)):add(piz(root+n+12,1.2),D-1.25+i*.03,.6)
-  m=m[:N]
-  for d,g in((.11,.16),(.19,.1)):z=int(d*sr);m[z:]+=m[:-z]*g
-  return np.tanh(m/abs(m).max()*1.7)/np.tanh(1.7)
-def duck(vo,vsr,N,depth=.42):
+  end=D-1.0  # leaves room for the closing sting
+  for k,t0,bar,c,sec in _grid(D):
+    last=next((i for i in range(7,-1,-1) if bar[i] is not _),0)
+    for s,n in enumerate(bar):
+      t=t0+s*B
+      if t>=end:continue
+      if s in(0,3,6) and 'S' not in(bar[s],):add(_tuba(ROOT-12+c+(0 if s!=6 else -5 if c==0 else 0),B*1.5),t,.62)
+      if s%2:add(_hat(rng),t,.10)
+      if s in(2,6) and n!='S':
+        for q in(12,15 if c not in(-4,-5,5) else 16 if c!=5 else 15,19):add(_pluck(ROOT+c+q,.2),t,.16)
+      if s==0:add(_stomp(rng),t,.42)
+      if n=='S':add(_stomp(rng),t,1.0);add(_clap(rng),t,.75)
+      elif n is not _:
+        L=1
+        while s+L<8 and bar[s+L] is _ and L<2:L+=1
+        add(_whistle(ROOT+24+n,B*L*.94,rng),t,.40);add(_pluck(ROOT+12+n,.4),t,.34)
+        if sec in(2,3):add(_brass(ROOT+n,B*L*.8),t,.075)
+  # closing sting: da-dum, STOMP STOMP, always on the very last beat
+  for o,n in((-1.0,3),(-.88,-1),(-.76,0)):add(_whistle(ROOT+24+n,.11 if o<-.8 else .3,rng),D+o,.42);add(_pluck(ROOT+12+n,.4),D+o,.4);add(_brass(ROOT+n,.12 if o<-.8 else .34),D+o,.10)
+  for o in(-.42,-.20):add(_stomp(rng),D+o,1.1);add(_clap(rng),D+o,.8)
+  m=m[:N];return np.tanh(m/1.55*1.5)/np.tanh(1.5)
+def rage(D):
+  "distorted bass and hard drums that follow the same tune"
+  rng=np.random.default_rng(5);N=int(D*sr);m=np.zeros(N+sr*2);end=D-1.0
+  for k,t0,bar,c,sec in _grid(D):
+    for s in range(8):
+      t=t0+s*B;i=int(t*sr)
+      if t>=end:continue
+      d=B*.9;u=T(d);p=f(ROOT-12+c)*u;x=np.tanh(4.5*(2*(p%1)-1)+2*np.sin(6.2832*p*2));x=np.convolve(x,np.ones(9)/9,"same")*_env(u,d,.004,.03);m[i:i+len(x)]+=x*.30
+      if s in(0,3,4):x=_stomp(rng);m[i:i+len(x)]+=x*.8
+      if s in(2,6):x=_clap(rng);m[i:i+len(x)]+=x*.95
+  m=m[:N];return np.tanh(m*1.2)
+def duck(vo,vsr,N,depth=.40):
   e=np.convolve(np.abs(np.interp(np.arange(N)/sr,np.arange(len(vo))/vsr,vo))[::48],np.ones(220)/220,"same");g=1-(1-depth)*np.clip(e/.05,0,1)
   return np.interp(np.arange(N),np.arange(len(g))*48,g)

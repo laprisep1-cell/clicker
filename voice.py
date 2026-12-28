@@ -7,14 +7,14 @@ from kokoro_onnx import Kokoro
 # Words in CAPITALS are shown big and shouted by the captions. Active words turn red on mad lines.
 VOICE="am_fenrir"
 STYLE=dict(mad=(1.24,0),norm=(1.2,0),fast=(1.36,.4),big=(1.16,1.1),dry=(1.0,-.9))  # speed, pitch in semitones
-S=[["This man won Olympic fucking gold.","{dry .3} On rat poison.","{mad .2} And he wasn't even the worst fucking cheater that day!"],
-["It's 1904=nineteen_oh_four. The Olympic marathon. Ninety fucking degrees.","{mad .12} Who the fuck planned this?!"],
-["{big} First into the stadium, Fred Lorz! The crowd loves him!","{mad .42} Bullshit! He took a fucking CAR!"],
-["He cramped up at mile nine, so he just got a ride.","{mad .1} In a fucking MARATHON! The whole fucking point is the running!"],
-["So now it's all up to Thomas Hicks. This poor guy is fucked.","{norm .1} But his trainers have a plan."],
-["{dry .3} Rat poison.","{mad .3} RAT fucking POISON! With brandy! And egg whites!","{dry .35} What the fuck kind of breakfast is that?"],
-["Now he's seeing shit that isn't there. They have to haul his ass over the finish line."],
-["{mad} And they give him the fucking gold medal!","{norm .15} And the guy with the car? Next year, he won the Boston fucking Marathon.","{mad .42} On FOOT! So he COULD fucking run the whole fucking time!"]]
+S=[["This guy came first in the Olympic marathon.","{dry .3} In a car.","{mad .22} In a fucking CAR!"],
+["His name is Fred. It's 1904=nineteen_oh_four, it's ninety degrees, and Fred is running.","{dry .3} For now."],
+["At mile nine, Fred gets a cramp. So he stops.","{mad .15} And gets in a fucking CAR!"],
+["And he WAVES. At the other runners.","{mad .2} The people who are actually fucking RUNNING!"],
+["Then the car breaks down.","{dry .35} Good.","{norm .12} So Fred gets out, and jogs into the stadium."],
+["{big} And the crowd goes fucking NUTS! They think he won!","{mad .32} He skipped like TEN fucking miles!"],
+["They find out, and they ban him for life.","{dry .3} Fair."],
+["But a year later, they let him back in. And he wins the Boston Marathon.","{mad .42} On FOOT! So he could fucking run the WHOLE TIME!"]]
 import pyworld as pw
 def rage(a,sr=24000):
   "bigger pitch swings, a rough growl and a shouted edge"
@@ -42,6 +42,6 @@ for sc in S:
     gap=.07 if li<len(sc)-1 else .12
     out+=[a,np.zeros(int(gap*sr))];t+=d+gap
   T.append(dict(start=s0,end=t,words=ws,beats=beats,line1=line1))
-T[0]["start"]=0;out.append(np.zeros(int(.7*sr)));t+=.7;T[-1]["end"]=t
+T[0]["start"]=0;out.append(np.zeros(int(1.15*sr)));t+=1.15  # room for the theme's closing stomp-stomp;T[-1]["end"]=t
 sf.write("vo.wav",np.concatenate(out),sr);json.dump(T,open("timing.json","w"))
 for x in T:print(round(x["start"],2),round(x["end"],2)," ".join(w[0] for w in x["words"]))

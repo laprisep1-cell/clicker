@@ -17,8 +17,13 @@ def whoosh():
 def thud():
   t=np.arange(int(.4*sr))/sr;return np.sin(6.2832*(70*t+18*np.exp(-t*30)/6))*np.exp(-t*11)*1.3+lp(rng.normal(size=len(t)),30)*np.exp(-t*30)
 import sys,music
-SEED=int(sys.argv[1]) if len(sys.argv)>1 else 1  # use the episode number
-m=music.track(D,SEED);vo,vsr=sf.read('vo.wav');m=m*music.duck(vo,vsr,len(m))
+vo,vsr=sf.read('vo.wav');_d=music.duck(vo,vsr,N)
+_mad=np.zeros(N)  # the theme turns angry while the narrator is mad
+for _s in T:
+  for _w in _s["words"]:
+    if _w[3:]==["mad"]:_mad[int(max(0,_w[1]-.05)*sr):int((_w[2]+.12)*sr)]=1
+_mad=np.convolve(_mad[::48],np.ones(120)/120,"same");_mad=np.interp(np.arange(N),np.arange(len(_mad))*48,_mad)
+m=(music.track(D)+.75*music.rage(D)*_mad)*_d
 A=lambda s,w,n=0,o=0:T[s]["start"]+(wt(s,w,n) if w else 0)+o
 def bark():
   t=np.arange(int(.16*sr))/sr;return np.sign(np.sin(6.2832*(420*t-700*t*t)))*np.exp(-t*20)*np.minimum(1,t*300)*.35+lp(rng.normal(size=len(t)),6)*np.exp(-t*26)*.7
@@ -51,7 +56,7 @@ def mix():
   for s in T:
     for a,b in s.get("beats",[]):
       if b-a>=.28:g[int(max(0,a-.02)*sr):int(b*sr)]=.05
-  g=np.convolve(g,np.ones(960)/960,"same");bed=m*.27*g+x[:N]*.24;out=[]
+  g=np.convolve(g,np.ones(960)/960,"same");bed=m*.30*g+x[:N]*.24;out=[]
   for ch in(0,1):
     r=np.random.default_rng(20+ch);tt=np.arange(int(.9*sr))/sr;ir=r.normal(size=len(tt))*np.exp(-tt*7);ir[:int(.012*sr)]=0;ir/=np.sqrt((ir**2).sum());out.append(bed+.16*fftconvolve(bed,ir)[:N])
   sf.write("bed.wav",np.stack(out,1),sr)

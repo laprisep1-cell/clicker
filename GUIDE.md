@@ -1,14 +1,23 @@
 # Strange history videos: production guide
 
-One true, strange history story per vertical video, told by a furious, swearing narrator who cannot believe how stupid history is: 1080x1920, 60 fps, 33 to 44 seconds, 7 to 9 scenes. The files here are a finished example (the 1904 Olympic marathon). Copy its tone, calm and timing. Never copy its story or scenes.
+One true, strange history story per vertical video, told by a furious, swearing narrator who cannot believe how stupid history is: 1080x1920, 60 fps, 33 to 44 seconds, 7 to 9 scenes. The files here are a finished example (Fred, who came first in the 1904 Olympic marathon by car). Copy its tone, calm and timing. Never copy its story or scenes.
 
 ## Rules
 - The narrator is ALWAYS a man: Kokoro voice `am_fenrir`, acted with the styles below. Never a female voice.
-- Always music (`music.py`, original and royalty-free). Free tools only.
-- ONE storyline with one payoff. NO channel name, logo, folder card or sign-off.
+- THE CHANNEL THEME plays in every video: the same song each time, from `music.py`. Never edit, replace, remix or re-seed it. `sfx.py` lowers it under the voice, makes it angry while he yells, drops it in comic pauses, and ends every video on its stomp-stomp. Free tools only.
+- ONE simple storyline with one payoff. NO channel name, logo, folder card or sign-off.
 - Check every claim against at least two sources. Jokes may exaggerate a feeling, never a fact. Never invent what someone said, felt or did.
 - He swears at situations, decisions and bad ideas. NEVER slurs, never insults about race, religion, sex, gender, sexuality, disability or nationality, never sexual swearing about a person, never at the viewer.
 - No gore, sexual content, living private people or recent tragedies. Never joke about victims or deaths. No copyrighted characters or logos.
+
+## 0. Simple story test (do this before writing)
+Write the story in ONE sentence a 10-year-old would understand and retell: "A guy came first in the Olympic marathon because he took a car." If you can't, pick another story.
+- One main character doing one dumb thing. At most one other person or group, called by what they are ("the king", "his boss", "the crowd"), not by name.
+- One name at most, and use the first name or the famous name. One date at most. One place at most.
+- Straight line in time: he wants something, he does something stupid, it gets worse, payoff. No flashbacks, no politics, no background history, no lists of people, no "meanwhile".
+- Each scene shows ONE action you can understand with the sound off.
+- Only words a 10-year-old uses (plus the swearing). About 90 to 110 spoken words in total.
+- If a fact needs explaining, cut it.
 
 ## 1. The first 3 seconds decide everything
 - FRAME 1 must work as a still with no sound: ONE big character, face large, in an obviously wrong situation, already moving. A viewer should get it in one second.
@@ -56,4 +65,4 @@ Write `1904=nineteen_oh_four` when speech differs from the caption.
 2. Write `ep.py` and `sound.py`.
 3. `python3 ep.py stills <12 times, including 0, 0.5, 1, 2 and 3>` and look at `sheet.jpg`. For each frame ask: where does my eye go first? If there are two answers, remove something. Fix clipped text, overlaps and misshapen art. Do at least two rounds.
 4. Captions sit at y 1390. Key art between y 200 and 1290, x 70 to 960. Titles at most 880 wide.
-5. `python3 sound.py NNN` and `bash build.sh "NNN Title.mp4"` (about 2 to 4 minutes; use a long timeout). Check length, loudness near -14 LUFS, and the first and last frames.
+5. `python3 sound.py` and `bash build.sh "NNN Title.mp4"` (about 2 to 4 minutes; use a long timeout). Check length, loudness near -14 LUFS, and the first and last frames.

@@ -29,76 +29,44 @@ def hicks(c,x,y,s,t,**k):runner(c,x,y,s,t,WH,None,k.pop("num","20"),k.pop("sp",6
 def lorz(c,x,y,s,t,**k):runner(c,x,y,s,t,PINK,None,k.pop("num","31"),k.pop("sp",9),k.pop("mood",0),**k)
 def trainer(c,x,y,s,t,**k):runner(c,x,y,s,t,NAVY,INK,None,k.pop("sp",0),k.pop("mood",0),True,pants=INK,**k)
 
-def s0(c,t):  # HOOK: one big face, medal on, already drinking poison. No cut for five seconds.
-  p=wt(0,"rat")-.05;soft(c,stadium,"stadium");spot(c,480,900,760)
-  g=wt(0,"worst")-.5
-  if t>g:car_x=-420+(t-g)*640;c.save();c.translate(car_x,1010);c.scale(.62,.62);bust(c,-70,-250,1.05,PINK,"31",t);car(c,0,0,1.12,t);c.restore()
-  tip=.5+.5*math.sin(t*3.2);hicks(c,400,850,2.15,t*.5,sp=5,num=None,arms=1)
-  ribbon(c,400,960,455,1130);medal(c,455,1165,1.05,.06*math.sin(t*4))
-  sh=(385,955);el=(560,1080);h=(640,1000-16*tip);limb(c,[sh,el,h],SK,54);limb(c,[sh,((sh[0]+el[0])/2-20,(sh[1]+el[1])/2)],WH,88)
-  k=1+.10*max(0,1-abs(t-p-.12)*5);bottle(c,h[0]+38,h[1]-60,.95*k,GR,None,-.62-.16*tip,cork=False);fist(c,h[0]+6,h[1]+6,-.3,2.1)
-  hit(t,g+.5,9,0);text(c,"HE WON GOLD",520,250,170,WH,st=26)
-  text(c,"ON RAT POISON",520,430,170,PINK,st=26,sc=back((t-p)/.2),maxw=880)
+def smoke(c,x,y,t,n=6):
+  for i in range(n):
+    p=(t*.6+i/n)%1;c.new_path();c.arc(x+40*math.sin(i*2+p*3),y-300*p,26+60*p,0,7);c.set_source_rgba(.42,.44,.50,.75*(1-p));c.fill()
+def fredcar(c,x,y,s,t,**k):bust(c,x-62*s,y-222*s,1.0*s,PINK,"31",t,**k);car(c,x,y,s,t)
+def puffed(c,x,y,s,t):runner(c,x,y,s,t,WH,None,"12",10,1,True)
+
+def s0(c,t):  # HOOK: a runner with a race number, sitting in a car, waving. One shot, no cut.
+  p=wt(0,"car")-.05;soft(c,lambda k:lane(k,t,480),None);u=wt(0,"car",1)-.1
+  puffed(c,170-90*cl(t/5),960,.95,t);hit(t,u+.1,15,0);fredcar(c,570,1150,1.26,t)
+  text(c,"HE CAME FIRST",520,250,170,WH,st=26,maxw=880);text(c,"IN A CAR",520,440,200,PINK,st=28,sc=back((t-p)/.2))
 def s1(c,t):
-  d=wt(1,"who");soft(c,country,"country");n=wt(1,"ninety")
-  hicks(c,430,880,1.45,t*.6,sp=5,mood=1)
-  if t<n:tag(c,"1904",520,330,190,WH,INK,back(t/.25))
-  else:text(c,"90\u00b0F",520,350,300,PINK,st=34,sc=back((t-n)/.25))
-  # a bird gives up in the heat
-  u=t-d+.55;y=520+1500*u*u if u>0 else 520;y=min(y,1290);x=840
-  if u>-1.2:
-    c.save();c.translate(x,y);c.rotate(0 if u<0 else 3.14)
-    f=26*math.sin(t*16) if u<0 else 8
-    curve(c,[(-14,0),(-50,-10-f),(-70,-30-f),(-92,-8-f),(-60,8),(-30,16),(0,14)],(.35,.42,.55),INK,6);ell(c,0,4,40,28,(.45,.52,.66),INK,6);ell(c,34,-14,21,19,(.45,.52,.66),INK,6);poly(c,[(52,-18),(76,-10),(52,-4)],YEL,INK,5)
-    if u<0:ell(c,40,-18,4,4,INK,None)
-    else:line(c,[(34,-24),(46,-12)],INK,5);line(c,[(46,-24),(34,-12)],INK,5)
-    c.restore()
+  soft(c,country,"country");lorz(c,440,880,1.5,t*.8,sp=8);tag(c,"FRED",520,340,210,WH,INK,back((t-wt(1,"fred"))/.22))
 def s2(c,t):
-  k=wt(2,"bullshit");g=wt(2,"car")-.12;soft(c,stadium,"stadium")
-  x=-200+660*eo(t/1.2);lorz(c,x-60,880,1.35,t if t<k else k,sp=9 if t<k else 0,mood=0 if t<k else 1)
+  q=wt(2,"cramp")-.1;g=wt(2,"car")-.15;soft(c,country,"country");lorz(c,390,880,1.5,t if t<q else q,sp=9 if t<q else 0,mood=0 if t<q else 1)
+  if q<t<g:text(c,"OW",520,340,300,PINK,st=34,sc=back((t-q)/.2))
+  if t>=g:hit(t,g+.25,15,0);car(c,1500-770*eo((t-g)/.3),1190,.95,0);text(c,"NOPE",520,340,280,YEL,st=34,sc=back((t-g-.1)/.2))
+def s3(c,t):
+  soft(c,lambda k:lane(k,t,520),None);r=wt(3,"people")-.2;fredcar(c,480,1160,1.25,t)
+  if t>r:puffed(c,1180-620*cl((t-r)/2.2),960,1.05,t);hit(t,wt(3,"running"),14,0)
+def s4(c,t):
+  b=wt(4,"breaks")-.1;o=wt(4,"gets")-.15;soft(c,country,"country")
+  if t<o:
+    k=t if t<b else 0;fredcar(c,520,1160,1.25,k,mad=t>b)
+    if t>b:smoke(c,860,1060,t);hit(t,b,12,0)
+  else:
+    c.save();c.translate(-520*cl((t-o)/2.4),0);car(c,420,1180,.95,0);smoke(c,690,1100,t);c.restore();lorz(c,560,880,1.45,t,sp=9)
+def s5(c,t):
+  k=wt(5,"skipped")-.12;soft(c,stadium,"stadium");lorz(c,480,880,1.55,t,sp=9)
   if t<k:
     R=random.Random(8)
-    for i in range(16):y=(R.uniform(0,1300)+t*R.uniform(220,340))%1300;c.save();c.translate(R.uniform(60,1020),y);c.rotate(t*4+i);rect(c,-13,-8,26,16,(PINK,YEL,LB)[i%3],None);c.restore()
-    text(c,"WINNER!",520,340,260,YEL,st=32,sc=back((t-wt(2,"fred"))/.25))
-  hit(t,g+.12,16,0)
-  if t>g:car(c,1500-730*eo((t-g)/.35),1195,.92,t*.2);text(c,"TOOK A CAR",520,340,200,PINK,st=30,sc=back((t-g)/.2))
-def s3(c,t):
-  soft(c,lambda k:lane(k,t,520),None);x=520;y=1180+4*math.sin(t*20);bust(c,x-78,y-280,1.2,PINK,"31",t);car(c,x,y,1.25,t);tag(c,"MILE 9",520,380,170,YEL,INK,back((t-wt(3,"mile"))/.22))
-def s4(c,t):
-  soft(c,country,"country");p=wt(4,"trainers")-.1;hicks(c,400,880,1.4,t*.55,sp=5,wob=1.2)
-  if t<p:tag(c,"THOMAS HICKS",520,360,150,WH,INK,back((t-wt(4,"thomas"))/.22))
-  else:
-    trainer(c,1300-460*eo((t-p)/.35),880,1.4,0);q=wt(4,"plan");text(c,"!",850,520,240,YEL,st=30,sc=back((t-q)/.2))
-def s5(c,t):
-  soft(c,wall,"wall");a=wt(5,"rat");b=wt(5,"brandy");e=wt(5,"egg");f=wt(5,"what");spot(c,520,800,620,.6)
-  wood(c,-60,1090,1200,150,(.60,.42,.27),2,4)
-  if t<f-.05:
-    if t<b-.08:x="RAT POISON";hit(t,wt(5,"rat",1),16,0);bottle(c,520,910,1.5*back((t-a+.12)/.2),GR,None,.03*math.sin(t*5))
-    elif t<e-.08:x="+ BRANDY";bottle(c,520,910,1.5,(.75,.42,.18),"XXX",.03*math.sin(t*5))
-    else:
-      x="+ EGG WHITES";egg(c,520,930,1.45)
-    if t>a-.1:text(c,x,520,350,180,PINK if "RAT" in x else WH,st=28,maxw=880)
-  else:
-    ell(c,520,1075,400,72,(.86,.90,.95));bottle(c,330,900,1.05,GR);bottle(c,710,900,1.05,(.75,.42,.18),"XXX");egg(c,520,960,.85)
-    text(c,"BREAKFAST",520,350,220,YEL,st=30,sc=back((t-f)/.2),maxw=880)
+    for i in range(14):y=(R.uniform(0,1300)+t*R.uniform(220,340))%1300;c.save();c.translate(R.uniform(60,1020),y);c.rotate(t*4+i);rect(c,-13,-8,26,16,(PINK,YEL,LB)[i%3],None);c.restore()
+    text(c,"WINNER!",520,340,260,YEL,st=32,sc=back((t-.15)/.25))
+  else:hit(t,k+.1,15,0);text(c,"SKIPPED",520,270,190,WH,st=28,sc=back((t-k)/.2));text(c,"10 MILES",520,460,210,PINK,st=30,sc=back((t-k-.1)/.2))
 def s6(c,t):
-  h=wt(6,"they")-.05
-  if t<h:
-    def swirl(k):
-      rect(k,-60,-60,1200,2040,(.55,.50,.75))
-      for i in range(9,0,-1):ell(k,480+40*math.sin(t+i),800,i*135-(t*60)%135,i*135-(t*60)%135,((.62,.55,.80),(.75,.66,.86))[(i+int(t*60/135))%2],None)
-    soft(c,swirl,None,blur=10);hicks(c,430,900,1.7,t*.5,sp=5,wob=.8)
-    for i in range(3):a=t*2.4+i*2.09;x,y=450+210*math.cos(a),640+60*math.sin(a);c.save();c.translate(x,y);c.scale(.9,.9);ell(c,0,0,38,28,YEL,INK,6);ell(c,30,-24,22,21,YEL,INK,6);poly(c,[(48,-28),(72,-20),(48,-13)],(1,.55,.2),INK,5);ell(c,34,-28,4,4,INK,None);c.restore()
-  else:
-    soft(c,stadium,"stadium");u=t-h;x=230+240*cl(u/1.7)
-    for d in(-175,185):trainer(c,x+d,950,1.05,t+d,sp=8,mood=1)
-    c.save();c.translate(x,850);c.rotate(-.12+.08*math.sin(t*5));hicks(c,0,40,1.1,.25,sp=0);c.restore();line(c,[(905,860),(905,1290)],INK,16);line(c,[(905,860),(905,1290)],WH,8);tag(c,"FINISH",890,820,72,WH,INK)
+  b=wt(6,"ban")-.1;soft(c,wall,"wall");spot(c,470,860,700,.6);lorz(c,430,850,2.0,.3,sp=0,mood=1)
+  if t>b:hit(t,b+.12,12,0);tag(c,"BANNED",520,370,230,PINK,WH,1+.8*(1-eo((t-b)/.16)),-.06)
 def s7(c,t):
-  g=wt(7,"guy")-.3;b=wt(7,"boston");f=wt(7,"foot")-.12
-  if t<g:
-    soft(c,stadium,"stadium");spot(c,480,900,700);hicks(c,440,850,2.0,.3,sp=0,num=None);ribbon(c,440,950,490,1110);medal(c,490,1145,1.1,.1*math.sin(t*5));text(c,"GOLD!",520,320,300,YEL,st=34,sc=back((t-wt(7,"gold"))/.2))
-  else:
-    soft(c,lambda k:lane(k,t,420),None);lorz(c,480,870,1.5,t,sp=10)
-    if t<f:tag(c,"BOSTON, 1905",520,340,150,WH,INK,back((t-b)/.22))
-    else:hit(t,f+.12,14,0);text(c,"ON FOOT",520,340,270,YEL,st=34,sc=back((t-f)/.18))
+  b=wt(7,"boston");f=wt(7,"foot")-.12;soft(c,lambda k:lane(k,t,420),None);lorz(c,480,880,1.6,t,sp=10)
+  if t<f:tag(c,"BOSTON, 1905",520,340,150,WH,INK,back((t-b)/.22))
+  else:hit(t,f+.12,14,0);text(c,"ON FOOT",520,340,270,YEL,st=34,sc=back((t-f)/.18))
 run([s0,s1,s2,s3,s4,s5,s6,s7],whip=[3],nocap=[0])
